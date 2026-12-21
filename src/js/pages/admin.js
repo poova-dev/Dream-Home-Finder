@@ -1,0 +1,635 @@
+import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
+import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
+import { getFunctions, httpsCallable } from 'firebase/functions';
+import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import {
+  app,
+  auth,
+  db,
+  storage,
+  isFirebaseConfigured,
+  getFirebaseConfigStatus,
+} from '../firebase/client.js';
+import { initLayout } from '../components/layout.js';
+import { CORRIDORS } from '../data/corridors.js';
+import {
+  fetchProjects,
+  saveProject,
+  removeProject,
+  fetchProjectConfidential,
+  saveProjectConfidential,
+} from '../services/propertyService.js';
+import {
+  LEAD_STATUSES,
+  fetchLeads,
+  updateLeadRecord,
+  fetchSiteVisits,
+  scheduleSiteVisit,
+  exportLeadsToCsv,
+} from '../services/enquiryService.js';
+
+initLayout('admin');
+
+const envBanner = document.getElementById('admin-env-banner');
+const loginSection = document.getElementById('admin-login-section');
+const workspace = document.getElementById('admin-workspace');
+const authBar = document.getElementById('admin-auth-bar');
+
+let currentRole = isFirebaseConfigured ? null : 'demo-admin';
+let currentUid = '';
+let cachedLeads = [];
+let cachedProjects = [];
+let leadFilter = 'all';
+
+function populateCorridorSelect() {
+  const sel = document.getElementById('crud-corridor');
+  if (!sel) return;
+  sel.innerHTML = CORRIDORS.map((c) => `<option value="${c.id}">${c.name.en}</option>`).join('');
+}
+
+async function checkUserRole(user) {
+  if (!db || !user) return null;
+  const tokenRes = await user.getIdTokenResult();
+  if (tokenRes.claims?.role) return tokenRes.claims.role;
+  const userSnap = await getDoc(doc(db, 'users', user.uid));
+  return userSnap.exists() ? userSnap.data().role : null;
+}
+
+function renderOverview() {
+  const host = document.getElementById('admin-overview-grid');
+  if (!host) return;
+  const counts = {
+    total: cachedProjects.length,
+    published: cachedProjects.filter((p) => p.status === 'published').length,
+    draft: cachedProjects.filter((p) => p.status === 'draft').length,
+    soldOut: cachedProjects.filter((p) => p.status === 'sold_out' || p.status === 'archived').length,
+    leads: cachedLeads.length,
+    pendingBrochures: cachedLeads.filter((l) => l.type === 'brochure' && !l.brochureAuthorized).length,
+  };
+
+  const cards = [
+    { label: 'Total Projects', val: counts.total },
+    { label: 'Published', val: counts.published },
+    { label: 'Drafts', val: counts.draft },
+    { label: 'Sold / Archived', val: counts.soldOut },
+    { label: 'Total Leads', val: counts.leads },
+    { label: 'Pending Brochures', val: counts.pendingBrochures },
+  ];
+
+  host.innerHTML = cards
+    .map(
+      (c) => `
+    <div class="bg-white rounded-xl p-4 border border-navy/10">
+      <span class="block text-[11px] text-navy/60 font-semibold uppercase">${c.label}</span>
+      <strong class="font-display text-2xl text-navy">${c.val}</strong>
+    </div>`
+    )
+    .join('');
+}
+
+async function loadLeads() {
+  cachedLeads = await fetchLeads();
+  renderOverview();
+  renderLeadsList();
+}
+
+function renderLeadsList() {
+  const host = document.getElementById('leads-table-host');
+  const list =
+    leadFilter === 'all' ? cachedLeads : cachedLeads.filter((l) => l.type === leadFilter);
+
+  if (!list.length) {
+    host.innerHTML = `<div class="p-6 bg-white rounded-xl border border-navy/10 text-xs text-navy/70">No enquiries match this filter.</div>`;
+    return;
+  }
+
+  host.innerHTML = list
+    .map(
+      (lead) => `
+    <div class="bg-white rounded-xl p-4 border border-navy/10 space-y-3 text-xs">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold text-navy text-sm">${lead.fullName}</span>
+            <span class="px-2 py-0.5 rounded bg-navy/10 text-navy uppercase font-semibold">${lead.type}</span>
+            ${lead.projectRef ? `<span class="px-2 py-0.5 rounded bg-gold/20 text-navy font-mono">${lead.projectRef}</span>` : ''}
+            ${lead.brochureRevoked ? `<span class="px-2 py-0.5 rounded bg-red-100 text-red-800 font-semibold">Revoked</span>` : ''}
+          </div>
+          <p class="text-navy/80">${lead.phone} ${lead.email ? `• ${lead.email}` : ''}</p>
+          <p class="text-navy/65">${lead.preferredCorridor || ''} ${lead.budget ? `• ${lead.budget}` : ''} ${lead.visitDate ? `• Visit: ${lead.visitDate}` : ''}</p>
+          ${lead.message ? `<p class="text-navy/75 italic">"${lead.message}"</p>` : ''}
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select aria-label="Status for ${lead.fullName}" data-lead-status="${lead.id}" class="px-2.5 py-1.5 rounded-lg border border-navy/20 bg-ivory">
+            ${LEAD_STATUSES.map(
+              (s) => `<option value="${s}" ${lead.status === s ? 'selected' : ''}>${s}</option>`
+            ).join('')}
+          </select>
+          <button type="button" data-toggle-brochure="${lead.id}"
+            class="px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${
+              lead.brochureAuthorized && !lead.brochureRevoked
+                ? 'bg-forest text-ivory'
+                : 'border border-gold-dark text-navy hover:bg-gold/15'
+            }">
+            ${lead.brochureAuthorized && !lead.brochureRevoked ? 'Revoke Brochure' : 'Approve Brochure'}
+          </button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-navy/10">
+        <input type="text" placeholder="Assigned Advisor" value="${lead.assignedAdvisorName || ''}" data-lead-advisor="${lead.id}" class="px-2.5 py-1.5 rounded border border-navy/15 bg-ivory/40" />
+        <input type="date" aria-label="Follow-up Date" value="${lead.followUpDate || ''}" data-lead-followup="${lead.id}" class="px-2.5 py-1.5 rounded border border-navy/15 bg-ivory/40" />
+        <input type="text" placeholder="Internal Notes..." value="${lead.internalNotes || ''}" data-lead-notes="${lead.id}" class="px-2.5 py-1.5 rounded border border-navy/15 bg-ivory/40" />
+      </div>
+    </div>
+  `
+    )
+    .join('');
+
+  host.querySelectorAll('[data-lead-status]').forEach((sel) => {
+    sel.addEventListener('change', async () => {
+      await updateLeadRecord(sel.getAttribute('data-lead-status'), { status: sel.value }, currentUid);
+    });
+  });
+
+  host.querySelectorAll('[data-toggle-brochure]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-toggle-brochure');
+      const lead = cachedLeads.find((l) => l.id === id);
+      const isApproved = lead?.brochureAuthorized && !lead?.brochureRevoked;
+      if (isApproved) {
+        await updateLeadRecord(id, { brochureAuthorized: false, brochureRevoked: true }, currentUid);
+      } else {
+        const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+        await updateLeadRecord(
+          id,
+          {
+            brochureAuthorized: true,
+            brochureRevoked: false,
+            brochureTokenExpiresAt: expiresAt,
+          },
+          currentUid
+        );
+      }
+      loadLeads();
+    });
+  });
+
+  host.querySelectorAll('[data-lead-advisor]').forEach((inp) => {
+    inp.addEventListener('change', () =>
+      updateLeadRecord(inp.getAttribute('data-lead-advisor'), { assignedAdvisorName: inp.value }, currentUid)
+    );
+  });
+  host.querySelectorAll('[data-lead-followup]').forEach((inp) => {
+    inp.addEventListener('change', () =>
+      updateLeadRecord(inp.getAttribute('data-lead-followup'), { followUpDate: inp.value }, currentUid)
+    );
+  });
+  host.querySelectorAll('[data-lead-notes]').forEach((inp) => {
+    inp.addEventListener('change', () =>
+      updateLeadRecord(inp.getAttribute('data-lead-notes'), { internalNotes: inp.value }, currentUid)
+    );
+  });
+}
+
+async function loadVisits() {
+  const host = document.getElementById('visits-list-host');
+  const visits = await fetchSiteVisits();
+  if (!visits.length) {
+    host.innerHTML = `<div class="p-6 bg-white rounded-xl border border-navy/10 text-xs text-navy/70">No site visits scheduled yet.</div>`;
+    return;
+  }
+  host.innerHTML = visits
+    .map(
+      (v) => `
+    <div class="bg-white rounded-xl p-4 border border-navy/10 flex items-center justify-between text-xs">
+      <div>
+        <strong class="text-navy text-sm">${v.customerName}</strong> (${v.phone})
+        <p class="text-navy/70">${v.projectRef || 'General Corridor'} • Date: <strong>${v.visitDate}</strong> • Advisor: ${v.assignedAdvisor || 'Unassigned'}</p>
+      </div>
+      <span class="px-2.5 py-1 rounded bg-ivory border border-navy/15 font-semibold">${v.status}</span>
+    </div>`
+    )
+    .join('');
+}
+
+function renderGalleryPreview() {
+  const input = document.getElementById('crud-images');
+  const host = document.getElementById('crud-gallery-preview');
+  if (!input || !host) return;
+  const urls = input.value
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  host.innerHTML = urls
+    .map(
+      (url, idx) => `
+    <div class="relative rounded overflow-hidden border border-navy/15 bg-ivory">
+      <img src="${url}" alt="Gallery ${idx + 1}" class="w-full h-16 object-cover" />
+      <div class="flex justify-between p-1 bg-white text-[10px]">
+        <button type="button" data-gal-up="${idx}" class="cursor-pointer">←</button>
+        <button type="button" data-gal-del="${idx}" class="text-red-700 cursor-pointer">✕</button>
+      </div>
+    </div>`
+    )
+    .join('');
+
+  host.querySelectorAll('[data-gal-up]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const idx = Number(b.getAttribute('data-gal-up'));
+      if (idx <= 0) return;
+      [urls[idx - 1], urls[idx]] = [urls[idx], urls[idx - 1]];
+      input.value = urls.join(', ');
+      renderGalleryPreview();
+    });
+  });
+
+  host.querySelectorAll('[data-gal-del]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const idx = Number(b.getAttribute('data-gal-del'));
+      urls.splice(idx, 1);
+      input.value = urls.join(', ');
+      renderGalleryPreview();
+    });
+  });
+}
+
+async function loadProjectsAdmin() {
+  const host = document.getElementById('admin-projects-list');
+  cachedProjects = await fetchProjects({ includeDrafts: true });
+  renderOverview();
+
+  host.innerHTML = cachedProjects
+    .slice(0, 25)
+    .map(
+      (p) => `
+    <div class="bg-white rounded-xl p-4 border border-navy/10 flex items-center justify-between gap-4 text-xs">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-mono font-bold text-navy">${p.refId}</span>
+          <span class="px-2 py-0.5 rounded ${
+            p.status === 'published' ? 'bg-forest text-ivory' : 'bg-amber-100 text-amber-950'
+          }">${p.status}</span>
+        </div>
+        <p class="font-semibold text-navy mt-1">${p.title.en}</p>
+        <p class="text-navy/65">${p.verifiedPrice.en}</p>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" data-edit-ref="${p.refId}" class="px-3 py-1.5 rounded-lg border border-navy/20 hover:bg-ivory cursor-pointer">Edit</button>
+        <a href="/property.html?ref=${p.refId}&preview=demo" target="_blank" class="px-3 py-1.5 rounded-lg border border-navy/20 hover:bg-ivory">View</a>
+        ${
+          isFirebaseConfigured && currentRole === 'admin'
+            ? `<button type="button" data-delete-ref="${p.refId}" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 cursor-pointer">Delete</button>`
+            : ''
+        }
+      </div>
+    </div>
+  `
+    )
+    .join('');
+
+  host.querySelectorAll('[data-edit-ref]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const p = cachedProjects.find((item) => item.refId === btn.getAttribute('data-edit-ref'));
+      if (!p) return;
+      const form = document.getElementById('project-crud-form');
+      form.refId.value = p.refId;
+      form.status.value = p.status;
+      form.corridorId.value = p.corridorId;
+      form.propertyType.value = p.propertyType;
+      form.highwayProximity.value = p.highwayProximity || 'on-road';
+      form.titleEn.value = p.title?.en || '';
+      form.titleTa.value = p.title?.ta || '';
+      form.locationEn.value = p.generalLocation?.en || '';
+      form.priceEn.value = p.verifiedPrice?.en || '';
+      form.plotSizesEn.value = p.plotSizes?.en || '';
+      form.approvalEn.value = p.approvalInfo?.en || '';
+      form.images.value = (p.images || []).join(', ');
+      renderGalleryPreview();
+      const conf = await fetchProjectConfidential(p.refId).catch(() => null);
+      form.brochurePath.value = conf?.brochureStoragePath || '';
+      form.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  host.querySelectorAll('[data-delete-ref]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const refId = btn.getAttribute('data-delete-ref');
+      if (confirm(`Delete project ${refId}?`)) {
+        await removeProject(refId, currentUid);
+        loadProjectsAdmin();
+      }
+    });
+  });
+}
+
+async function loadStaffDirectory() {
+  const host = document.getElementById('staff-list-host');
+  if (!isFirebaseConfigured || !db || currentRole !== 'admin') {
+    host.innerHTML = `<div class="p-4 bg-white rounded-xl border border-navy/10 text-xs text-navy/70">Staff directory is available when connected to Firebase as Administrator.</div>`;
+    return;
+  }
+  const snap = await getDocs(collection(db, 'users'));
+  host.innerHTML = snap.docs
+    .map((d) => {
+      const u = d.data();
+      return `
+      <div class="bg-white rounded-xl p-4 border border-navy/10 flex items-center justify-between text-xs">
+        <div>
+          <strong class="text-navy">${u.displayName || u.email || d.id}</strong>
+          <p class="font-mono text-[11px] text-navy/60">${d.id}</p>
+        </div>
+        <span class="px-2.5 py-1 rounded bg-navy text-gold font-semibold uppercase">${u.role || 'none'}</span>
+      </div>`;
+    })
+    .join('');
+}
+
+function setupTabs() {
+  document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-admin-tab');
+      document.querySelectorAll('[data-admin-tab]').forEach((b) => {
+        const active = b.getAttribute('data-admin-tab') === target;
+        b.className = active
+          ? 'px-4 py-2 rounded-lg text-xs font-semibold bg-navy text-ivory cursor-pointer'
+          : 'px-4 py-2 rounded-lg text-xs font-semibold bg-white text-navy border border-navy/20 cursor-pointer';
+      });
+      ['leads', 'visits', 'projects', 'media', 'staff'].forEach((t) => {
+        document.getElementById(`tab-${t}`)?.classList.toggle('hidden', t !== target);
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-lead-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      leadFilter = btn.getAttribute('data-lead-filter');
+      document.querySelectorAll('[data-lead-filter]').forEach((b) => {
+        const active = b.getAttribute('data-lead-filter') === leadFilter;
+        b.className = active
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy text-ivory cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-navy border border-navy/20 cursor-pointer';
+      });
+      renderLeadsList();
+    });
+  });
+}
+
+document.getElementById('crud-images')?.addEventListener('input', renderGalleryPreview);
+document.getElementById('crud-reset-btn')?.addEventListener('click', () => {
+  document.getElementById('project-crud-form')?.reset();
+  renderGalleryPreview();
+});
+
+document.getElementById('project-crud-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const feedback = document.getElementById('crud-feedback');
+  feedback.classList.remove('hidden');
+
+  try {
+    const refId = fd.get('refId').toString().trim().toUpperCase();
+    const imagesRaw = fd.get('images')?.toString() || '';
+    const images = imagesRaw
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    await saveProject(
+      {
+        refId,
+        corridorId: fd.get('corridorId').toString(),
+        corridorSlug: fd.get('corridorId').toString(),
+        propertyType: fd.get('propertyType').toString(),
+        highwayProximity: fd.get('highwayProximity').toString(),
+        status: fd.get('status').toString(),
+        isDemo: false,
+        title: {
+          en: fd.get('titleEn').toString(),
+          ta: fd.get('titleTa')?.toString() || fd.get('titleEn').toString(),
+        },
+        generalLocation: {
+          en: fd.get('locationEn')?.toString() || 'Pending verification',
+          ta: fd.get('locationEn')?.toString() || 'சரிபார்ப்பு நிலுவையில்',
+        },
+        verifiedPrice: {
+          en: fd.get('priceEn')?.toString() || 'Pending client verification',
+          ta: fd.get('priceEn')?.toString() || 'சரிபார்ப்பு நிலுவையில்',
+        },
+        plotSizes: {
+          en: fd.get('plotSizesEn')?.toString() || 'Pending verification',
+          ta: fd.get('plotSizesEn')?.toString() || 'சரிபார்ப்பு நிலுவையில்',
+        },
+        approvalInfo: {
+          en: fd.get('approvalEn')?.toString() || 'Pending verification',
+          ta: fd.get('approvalEn')?.toString() || 'சரிபார்ப்பு நிலுவையில்',
+        },
+        amenities: { en: [], ta: [] },
+        images,
+      },
+      currentUid
+    );
+
+    const brochurePath = fd.get('brochurePath')?.toString().trim();
+    if (brochurePath) {
+      await saveProjectConfidential(refId, { brochureStoragePath: brochurePath });
+    }
+
+    feedback.textContent = `Saved project ${refId}`;
+    feedback.className = 'p-2.5 rounded-lg bg-emerald-50 text-emerald-900';
+    loadProjectsAdmin();
+  } catch (err) {
+    feedback.textContent = err.message;
+    feedback.className = 'p-2.5 rounded-lg bg-red-50 text-red-800';
+  }
+});
+
+document.getElementById('visit-schedule-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  await scheduleSiteVisit({
+    customerName: fd.get('customerName').toString(),
+    phone: fd.get('phone').toString(),
+    projectRef: fd.get('projectRef')?.toString() || '',
+    visitDate: fd.get('visitDate').toString(),
+    assignedAdvisor: fd.get('assignedAdvisor')?.toString() || '',
+  });
+  e.target.reset();
+  loadVisits();
+});
+
+document.getElementById('staff-role-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const out = document.getElementById('staff-feedback');
+  out.classList.remove('hidden');
+  if (!isFirebaseConfigured || !app || currentRole !== 'admin') {
+    out.textContent = 'Admin Firebase authentication required.';
+    out.className = 'p-2.5 rounded-lg bg-red-50 text-red-800';
+    return;
+  }
+  const fd = new FormData(e.target);
+  try {
+    const fns = getFunctions(app);
+    const setRole = httpsCallable(fns, 'setUserRole');
+    await setRole({
+      targetUid: fd.get('targetUid').toString().trim(),
+      email: fd.get('email')?.toString().trim() || '',
+      displayName: fd.get('displayName')?.toString().trim() || '',
+      role: fd.get('role').toString(),
+    });
+    out.textContent = 'Staff role updated.';
+    out.className = 'p-2.5 rounded-lg bg-emerald-50 text-emerald-900';
+    e.target.reset();
+    loadStaffDirectory();
+  } catch (err) {
+    out.textContent = err.message;
+    out.className = 'p-2.5 rounded-lg bg-red-50 text-red-800';
+  }
+});
+
+document.getElementById('media-upload-btn')?.addEventListener('click', async () => {
+  const input = document.getElementById('media-file-input');
+  const out = document.getElementById('media-upload-result');
+  const progWrap = document.getElementById('media-progress-wrap');
+  const progBar = document.getElementById('media-progress-bar');
+  const file = input.files?.[0];
+  if (!file) {
+    out.textContent = 'Select an image file first.';
+    return;
+  }
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+    out.textContent = 'Only JPEG, PNG, or WebP images under 10 MB are allowed.';
+    return;
+  }
+  if (!isFirebaseConfigured || !app) {
+    out.textContent = 'Firebase must be configured and authenticated to upload media securely.';
+    return;
+  }
+
+  try {
+    out.textContent = 'Requesting signed upload authorization...';
+    const fns = getFunctions(app);
+    const getSig = httpsCallable(fns, 'getCloudinaryUploadSignature');
+    const { data: sig } = await getSig();
+
+    progWrap.classList.remove('hidden');
+    progBar.style.width = '10%';
+
+    const form = new FormData();
+    form.append('file', file);
+    form.append('api_key', sig.apiKey);
+    form.append('timestamp', String(sig.timestamp));
+    form.append('signature', sig.signature);
+    form.append('folder', sig.folder);
+    form.append('allowed_formats', sig.allowedFormats);
+    form.append('image_metadata', 'false');
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `https://api.cloudinary.com/v1_1/${sig.cloudName}/image/upload`);
+    xhr.upload.onprogress = (ev) => {
+      if (ev.lengthComputable) {
+        progBar.style.width = `${Math.round((ev.loaded / ev.total) * 100)}%`;
+      }
+    };
+    xhr.onload = () => {
+      const data = JSON.parse(xhr.responseText || '{}');
+      out.innerHTML = data.secure_url
+        ? `Uploaded (EXIF stripped): <code class="bg-ivory px-2 py-1 rounded select-all">${data.secure_url}</code>`
+        : `Upload failed: ${data.error?.message || 'Unknown error'}`;
+    };
+    xhr.onerror = () => {
+      out.textContent = 'Cloudinary upload network error.';
+    };
+    xhr.send(form);
+  } catch {
+    if (storage) {
+      progWrap.classList.remove('hidden');
+      const storageRef = ref(storage, `projects/${Date.now()}-${file.name}`);
+      const task = uploadBytesResumable(storageRef, file);
+      task.on(
+        'state_changed',
+        (snap) => {
+          progBar.style.width = `${Math.round((snap.bytesTransferred / snap.totalBytes) * 100)}%`;
+        },
+        (err) => {
+          out.textContent = `Firebase Storage upload error: ${err.message}`;
+        },
+        async () => {
+          const url = await getDownloadURL(task.snapshot.ref);
+          out.innerHTML = `Uploaded URL: <code class="bg-ivory px-2 py-1 rounded select-all">${url}</code>`;
+        }
+      );
+    } else {
+      out.textContent = 'Media upload failed: neither signed Cloudinary nor Firebase Storage is configured.';
+    }
+  }
+});
+
+document.getElementById('refresh-leads-btn')?.addEventListener('click', loadLeads);
+document.getElementById('export-leads-csv-btn')?.addEventListener('click', () => {
+  exportLeadsToCsv(cachedLeads);
+});
+
+function initAuth() {
+  populateCorridorSelect();
+  setupTabs();
+  const status = getFirebaseConfigStatus();
+
+  if (!status.configured || !auth) {
+    envBanner.classList.remove('hidden');
+    envBanner.textContent = `${status.message} Running in Local Demo Admin Preview (local preview enquiries only; live project saves & staff management disabled).`;
+    loginSection.classList.add('hidden');
+    workspace.classList.remove('hidden');
+    loadLeads();
+    loadVisits();
+    loadProjectsAdmin();
+    return;
+  }
+
+  document.getElementById('admin-login-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById('admin-login-error');
+    errBox.classList.add('hidden');
+    const fd = new FormData(e.target);
+    try {
+      await signInWithEmailAndPassword(auth, fd.get('email').toString(), fd.get('password').toString());
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.classList.remove('hidden');
+    }
+  });
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      loginSection.classList.remove('hidden');
+      workspace.classList.add('hidden');
+      authBar.innerHTML = '';
+      return;
+    }
+
+    const role = await checkUserRole(user);
+    if (role !== 'admin' && role !== 'advisor') {
+      await signOut(auth);
+      alert('Access denied: Admin or Advisor role required.');
+      return;
+    }
+
+    currentRole = role;
+    currentUid = user.uid;
+    document.getElementById('tab-btn-staff')?.classList.toggle('hidden', role !== 'admin');
+
+    loginSection.classList.add('hidden');
+    workspace.classList.remove('hidden');
+    authBar.innerHTML = `
+      <span class="text-xs font-semibold text-navy/75">${user.email} (${role})</span>
+      <button id="admin-signout-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-navy text-ivory text-xs font-semibold cursor-pointer">Sign Out</button>
+    `;
+    document.getElementById('admin-signout-btn').addEventListener('click', () => signOut(auth));
+
+    loadLeads();
+    loadVisits();
+    loadProjectsAdmin();
+    loadStaffDirectory();
+  });
+}
+
+initAuth();

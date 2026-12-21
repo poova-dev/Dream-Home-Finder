@@ -1,0 +1,11 @@
+# Cloudflare Pages clean URL & dynamic route rewrites
+/corridor/*  /corridor.html  200
+/property/*  /property.html  200
+/explore     /explore.html   200
+/about       /about.html     200
+/farmlands   /farmlands.html 200
+/resale      /resale.html    200
+/partnership /partnership.html 200
+/contact     /contact.html   200
+/legal       /legal.html     200
+/admin       /admin.html     200

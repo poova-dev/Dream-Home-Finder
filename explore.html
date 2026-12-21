@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explore Projects | Dream Home Finder Trichy</title>
+  <meta name="description" content="Explore residential plots, premium villa plots, and gated communities across eight Trichy highway corridors." />
+  <link rel="canonical" href="https://dreamhomefinder.in/explore" />
+  <link rel="icon" type="image/png" href="/assets/images/logo-sm.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body class="bg-ivory text-navy antialiased">
+  <div id="site-header"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+    <div class="space-y-2">
+      <h1 class="font-display text-3xl sm:text-4xl font-bold text-navy" data-i18n="nav.explore">Explore Projects</h1>
+      <p class="text-sm text-navy/75 max-w-2xl" data-i18n="sections.featuredSubtitle"></p>
+    </div>
+
+    <!-- Filters (Accessible Labels) -->
+    <div class="bg-white rounded-xl p-5 border border-navy/10 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+      <div>
+        <label for="filter-corridor" class="block text-xs font-semibold text-navy/70 mb-1.5" data-i18n="hero.searchCorridorLabel">Highway Corridor</label>
+        <select id="filter-corridor" class="w-full px-3.5 py-2.5 rounded-lg border border-navy/20 bg-ivory/40 text-sm"></select>
+      </div>
+      <div>
+        <label for="filter-type" class="block text-xs font-semibold text-navy/70 mb-1.5" data-i18n="hero.searchTypeLabel">Property Type</label>
+        <select id="filter-type" class="w-full px-3.5 py-2.5 rounded-lg border border-navy/20 bg-ivory/40 text-sm">
+          <option value="" data-i18n="common.allTypes">All Property Types</option>
+          <option value="residential-plot" data-i18n="common.residentialPlot">Residential Plots</option>
+          <option value="villa-plot" data-i18n="common.villaPlot">Premium Villa Plots</option>
+          <option value="gated-community" data-i18n="common.gatedCommunity">Gated Community</option>
+          <option value="farm-land" data-i18n="common.farmLand">Farm Lands</option>
+          <option value="resale-home" data-i18n="common.resaleHome">House Finding &amp; Resale</option>
+        </select>
+      </div>
+      <div>
+        <label for="filter-proximity" class="block text-xs font-semibold text-navy/70 mb-1.5" data-i18n="hero.searchProximityLabel">Highway Access</label>
+        <select id="filter-proximity" class="w-full px-3.5 py-2.5 rounded-lg border border-navy/20 bg-ivory/40 text-sm">
+          <option value="" data-i18n="common.allProximity">On-Road &amp; Near-Highway</option>
+          <option value="on-road" data-i18n="common.onRoad">On-Road</option>
+          <option value="near-highway" data-i18n="common.nearHighway">Near-Highway</option>
+        </select>
+      </div>
+      <div>
+        <label for="filter-query" class="block text-xs font-semibold text-navy/70 mb-1.5" data-i18n="hero.searchKeywordLabel">Reference ID / Keyword</label>
+        <input id="filter-query" type="text" data-i18n-placeholder="hero.searchPlaceholder" placeholder="Search..." class="w-full px-3.5 py-2.5 rounded-lg border border-navy/20 bg-ivory/40 text-sm" />
+      </div>
+    </div>
+
+    <div id="explore-count" class="text-xs font-semibold text-navy/70"></div>
+    <div id="explore-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script type="module" src="/src/js/pages/explore.js"></script>
+</body>
+</html>

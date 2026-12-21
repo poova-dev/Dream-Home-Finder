@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /*?*preview=demo
+
+Sitemap: https://dreamhomefinder.in/sitemap.xml

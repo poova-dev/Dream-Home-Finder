@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dream Home Finder | Trichy Residential &amp; Villa Plots Channel Partner</title>
+  <meta name="description" content="Dream Home Finder — Trichy-based real estate channel partner established 23 May 2021 by Mr. R. Narayanasamy. Explore residential plots, villa plots, and gated communities across 8 Trichy highway corridors." />
+  <link rel="canonical" href="https://dreamhomefinder.in/" />
+  <link rel="icon" type="image/png" href="/assets/images/logo-sm.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "RealEstateAgent",
+    "name": "Dream Home Finder",
+    "founder": {
+      "@type": "Person",
+      "name": "Mr. R. Narayanasamy"
+    },
+    "foundingDate": "2021-05-23",
+    "telephone": "+91-74061-66611",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Tiruchirappalli",
+      "addressRegion": "Tamil Nadu",
+      "addressCountry": "IN"
+    }
+  }
+  </script>
+</head>
+<body class="bg-ivory text-navy antialiased">
+  <div id="site-header"></div>
+
+  <main>
+    <!-- 1. Classic Navy & Gold Hero with Full-Bleed Background Carousel (No Dark Overlay) -->
+    <section class="relative min-h-[420px] sm:min-h-[480px] lg:min-h-[540px] flex items-center bg-navy text-ivory overflow-hidden border-b border-gold/20">
+      <div id="hero-carousel" class="absolute inset-0 z-0" aria-hidden="true">
+        <div class="hero-slide absolute inset-0 transition-opacity duration-700 opacity-100">
+          <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&fm=webp&q=85" alt="Gated Community Plots in Trichy" class="w-full h-full object-cover object-center" />
+        </div>
+        <div class="hero-slide absolute inset-0 transition-opacity duration-700 opacity-0">
+          <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1600&fm=webp&q=85" alt="Villa Plot Development along Trichy Highway" loading="lazy" class="w-full h-full object-cover object-center" />
+        </div>
+        <div class="hero-slide absolute inset-0 transition-opacity duration-700 opacity-0">
+          <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1600&fm=webp&q=85" alt="Trichy Residential Land Investment" loading="lazy" class="w-full h-full object-cover object-center" />
+        </div>
+      </div>
+
+      <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 py-12">
+        <div class="max-w-xl space-y-4">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/95 text-navy border border-gold/40 shadow-md">
+            <span class="w-2 h-2 rounded-full bg-forest shrink-0"></span>
+            <span class="text-xs font-semibold tracking-wider uppercase text-navy" data-i18n="hero.badge">
+              Trichy’s Trusted Real Estate Channel Partner
+            </span>
+          </div>
+          <h1 id="hero-headline" class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight text-ivory drop-shadow-[0_2px_12px_rgba(7,22,40,0.9)]" data-i18n="brand.heroHeadline">
+            Find Your Dream. Own Your Future.
+          </h1>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a href="/explore.html" class="px-6 py-3 rounded-xl bg-gold text-navy font-semibold text-sm hover:bg-gold-light transition-colors shadow-md" data-i18n="hero.ctaPrimary">
+              Explore Projects
+            </a>
+            <a href="#home-enquiry" class="px-6 py-3 rounded-xl border border-ivory/80 bg-navy/75 backdrop-blur-xs text-ivory font-semibold text-sm hover:border-gold hover:text-gold transition-colors shadow-md" data-i18n="hero.ctaSecondary">
+              Book a Site Visit
+            </a>
+          </div>
+          <div class="flex items-center gap-2 pt-1" id="hero-dots" aria-label="Carousel Slides"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Property Search Bar -->
+    <section class="relative z-20 -mt-8 max-w-7xl mx-auto px-4 sm:px-6">
+      <form id="home-search-form" class="bg-white rounded-xl shadow-lg border border-navy/10 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.2fr_1.1fr_1.25fr_1.25fr_auto] gap-3.5 items-end">
+        <div>
+          <label for="search-corridor" class="block text-xs font-semibold text-navy/75 mb-1.5" data-i18n="hero.searchCorridorLabel">Highway Corridor</label>
+          <select id="search-corridor" name="corridor" class="w-full px-3 py-2.5 rounded-lg border border-navy/20 bg-ivory/40 text-sm text-navy"></select>
+        </div>
+        <div>
+          <label for="search-type" class="block text-xs font-semibold text-navy/75 mb-1.5" data-i18n="hero.searchTypeLabel">Property Type</label>
+          <select id="search-type" name="type" class="w-full px-3 py-2.5 rounded-lg border border-navy/20 bg-ivory/40 text-sm text-navy">
+            <option value="" data-i18n="common.allTypes">All Property Types</option>
+            <option value="residential-plot" data-i18n="common.residentialPlot">Residential Plots</option>
+            <option value="villa-plot" data-i18n="common.villaPlot">Premium Villa Plots</option>
+            <option value="gated-community" data-i18n="common.gatedCommunity">Gated Community</option>
+            <option value="farm-land" data-i18n="common.farmLand">Farm Lands</option>
+            <option value="resale-home" data-i18n="common.resaleHome">House Finding &amp; Resale</option>
+          </select>
+        </div>
+        <div>
+          <label for="search-proximity" class="block text-xs font-semibold text-navy/75 mb-1.5" data-i18n="hero.searchProximityLabel">Highway Access</label>
+          <select id="search-proximity" name="proximity" class="w-full px-3 py-2.5 rounded-lg border border-navy/20 bg-ivory/40 text-sm text-navy">
+            <option value="" data-i18n="common.allProximity">On-Road &amp; Near-Highway</option>
+            <option value="on-road" data-i18n="common.onRoad">On-Road</option>
+            <option value="near-highway" data-i18n="common.nearHighway">Near-Highway</option>
+          </select>
+        </div>
+        <div>
+          <label for="search-q" class="block text-xs font-semibold text-navy/75 mb-1.5" data-i18n="hero.searchKeywordLabel">Reference ID / Keyword</label>
+          <input id="search-q" type="text" name="q" data-i18n-placeholder="hero.searchPlaceholder" placeholder="Corridor, type, or ref ID..." class="w-full px-3 py-2.5 rounded-lg border border-navy/20 bg-ivory/40 text-sm text-navy" />
+        </div>
+        <button type="submit" class="w-full lg:w-auto py-2.5 px-7 rounded-lg bg-navy text-ivory font-semibold text-sm hover:bg-navy-light transition-colors cursor-pointer whitespace-nowrap" data-i18n="hero.searchBtn">
+          Search
+        </button>
+      </form>
+    </section>
+
+    <!-- 3. Project Section: Interactive Trichy-Centered Highway Corridor Hub -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12 reveal-on-scroll">
+      <div class="mb-6 space-y-1.5">
+        <span class="text-xs font-semibold uppercase tracking-widest text-forest font-sans" data-i18n="sections.corridorsEyebrow">Tiruchirappalli Growth Belts</span>
+        <h2 class="mp-text-reveal font-display text-2xl sm:text-3xl font-bold text-navy" data-i18n="sections.corridorsTitle">
+          Eight Strategic Highway Corridors
+        </h2>
+      </div>
+      <div id="corridor-hub-container"></div>
+    </section>
+
+    <!-- 4. Featured Projects -->
+    <section class="bg-ivory-dark/70 border-y border-navy/10 py-12 reveal-on-scroll">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div class="space-y-1.5">
+            <span class="text-xs font-semibold uppercase tracking-widest text-gold-dark font-sans" data-i18n="sections.featuredEyebrow">Curated Corridor Selection</span>
+            <h2 class="mp-text-reveal font-display text-2xl sm:text-3xl font-bold text-navy" data-i18n="sections.featuredTitle">
+              Featured Projects
+            </h2>
+            <p class="text-sm text-navy/75" data-i18n="sections.featuredSubtitle"></p>
+          </div>
+          <a href="/explore.html" class="inline-flex items-center gap-2 text-sm font-semibold text-navy hover:text-forest shrink-0">
+            <span data-i18n="nav.explore">Explore Projects</span> →
+          </a>
+        </div>
+
+        <div id="featured-projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- 5. Advisory Guides & Stories (3 Blogs) -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12 reveal-on-scroll">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+        <div class="space-y-1">
+          <span class="text-xs font-semibold uppercase tracking-widest text-gold-dark font-sans" id="home-blog-eyebrow">Advisory Guides &amp; Stories</span>
+          <h2 class="mp-text-reveal font-display text-2xl sm:text-3xl font-bold text-navy" id="home-blog-title">Trichy Property &amp; Corridor Insights</h2>
+        </div>
+        <a href="/blog.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-navy hover:text-forest shrink-0">
+          <span data-i18n="nav.blog">Guides &amp; Blog</span> →
+        </a>
+      </div>
+      <div id="home-blog-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- 6. Founder Introduction -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12 reveal-on-scroll">
+      <div class="bg-white rounded-2xl overflow-hidden border border-navy/10 shadow-sm grid grid-cols-1 lg:grid-cols-12 items-center">
+        <div class="lg:col-span-5 p-6 sm:p-8 bg-ivory flex flex-col items-center justify-center gap-4">
+          <div class="w-full max-w-[340px] aspect-[4/5] rounded-2xl overflow-hidden border border-gold/40 bg-navy-dark shadow-sm">
+            <img src="/assets/images/founder.jpeg" alt="Mr. R. Narayanasamy — Founder of Dream Home Finder" loading="lazy" class="w-full h-full object-cover object-top" />
+          </div>
+          <div class="w-full max-w-[340px] flex items-center gap-3 p-3 rounded-xl bg-white border border-navy/10">
+            <img src="/assets/images/logo-sm.png" alt="Dream Home Finder Logo" width="54" height="44" class="h-11 w-auto object-contain shrink-0" />
+            <div class="min-w-0">
+              <h3 class="font-display text-lg font-bold text-navy leading-tight truncate" data-i18n="brand.founderName">Mr. R. Narayanasamy</h3>
+              <p class="text-[11px] text-navy/70 truncate" data-i18n="brand.founderRole"></p>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-5">
+          <span class="text-xs font-bold uppercase tracking-widest text-gold-dark" data-i18n="brand.established"></span>
+          <h2 class="mp-text-reveal font-display text-2xl sm:text-3xl font-bold text-navy" data-i18n="sections.founderTitle">
+            Leadership &amp; Channel Partner Ethos
+          </h2>
+          <blockquote class="font-display text-lg sm:text-xl italic text-navy/90 leading-relaxed border-l-4 border-gold pl-5" data-i18n="sections.founderQuote"></blockquote>
+          <p class="text-sm text-navy/75 leading-relaxed" data-i18n="sections.founderBio"></p>
+          <div>
+            <a href="/about.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-navy text-ivory text-xs font-semibold hover:bg-navy-light transition-colors">
+              <span data-i18n="nav.about">About Us</span> →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Google Reviews (Infinite Left-to-Right Marquee) -->
+    <section class="bg-ivory-dark/70 border-y border-navy/10 py-12 overflow-hidden reveal-on-scroll">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div class="space-y-1">
+          <span class="text-xs font-semibold uppercase tracking-widest text-forest font-sans" id="reviews-eyebrow">Google Client Reviews</span>
+          <h2 class="mp-text-reveal font-display text-2xl sm:text-3xl font-bold text-navy" id="reviews-title">Trusted by Families Across Trichy</h2>
+        </div>
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-navy/10 shadow-xs text-xs font-semibold text-navy shrink-0">
+          <span class="text-gold">★★★★★</span>
+          <span>4.9 / 5.0 Google Rating</span>
+        </div>
+      </div>
+      <div id="google-reviews-marquee" class="mp-marquee-wrapper overflow-hidden py-2"></div>
+    </section>
+
+    <!-- 8. Service Offerings (Card Appear One-by-One) & Guided Buyer Journey -->
+    <section class="bg-white border-b border-navy/10 py-12 reveal-on-scroll">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-12">
+        <div>
+          <div class="max-w-2xl mb-7 space-y-1.5">
+            <h2 class="mp-text-reveal font-display text-2xl sm:text-3xl font-bold text-navy" data-i18n="sections.servicesTitle">Our Advisory Services</h2>
+            <p class="text-sm text-navy/75" data-i18n="sections.servicesSubtitle"></p>
+          </div>
+          <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </div>
+
+        <div class="pt-8 border-t border-navy/10">
+          <div class="max-w-2xl mb-7 space-y-1.5">
+            <h2 class="mp-text-reveal font-display text-2xl sm:text-3xl font-bold text-navy" data-i18n="sections.journeyTitle">Your Guided Buyer Journey</h2>
+            <p class="text-sm text-navy/75" data-i18n="sections.journeySubtitle"></p>
+          </div>
+          <div id="journey-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Land Owner Partnership CTA -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12 reveal-on-scroll">
+      <div class="bg-forest text-ivory rounded-2xl p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+        <div class="max-w-2xl space-y-3">
+          <h2 class="mp-text-reveal font-display text-2xl sm:text-3xl font-bold" data-i18n="sections.partnerCtaTitle">Are You a Land Owner or Developer?</h2>
+          <p class="text-sm sm:text-base text-ivory/85" data-i18n="sections.partnerCtaSubtitle"></p>
+        </div>
+        <a href="/partnership.html" class="px-7 py-3.5 rounded-lg bg-gold text-navy font-semibold text-sm hover:bg-gold-light transition-colors shrink-0" data-i18n="sections.partnerCtaBtn">
+          Explore Land Owner Partnership
+        </a>
+      </div>
+    </section>
+
+    <!-- 10. Contact & Dual Enquiry Section -->
+    <section id="home-enquiry" class="bg-white border-t border-navy/10 py-12 reveal-on-scroll">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-5 space-y-5">
+          <h2 class="mp-text-reveal font-display text-2xl sm:text-3xl font-bold text-navy" data-i18n="sections.contactTitle">Connect With Our Advisory Desk</h2>
+          <p class="text-sm text-navy/75" data-i18n="sections.contactSubtitle"></p>
+          <div class="p-6 rounded-xl bg-ivory border border-gold/30 space-y-3 text-sm">
+            <p class="font-semibold text-navy" data-i18n="brand.founderName">Mr. R. Narayanasamy</p>
+            <p><a href="tel:+917406166611" class="text-lg font-bold text-forest hover:underline">+91 74061 66611</a></p>
+            <p class="text-navy/70" data-i18n="brand.address">Tiruchirappalli (Trichy), Tamil Nadu</p>
+          </div>
+        </div>
+        <div class="lg:col-span-7 bg-ivory/60 rounded-xl p-6 sm:p-8 border border-navy/10">
+          <div class="flex gap-2 mb-6 border-b border-navy/10 pb-3">
+            <button type="button" data-enquiry-tab="buyer" class="px-4 py-2 rounded-lg text-xs font-semibold bg-navy text-ivory cursor-pointer" data-i18n="forms.buyerTab">Buyer Enquiry</button>
+            <button type="button" data-enquiry-tab="landowner" class="px-4 py-2 rounded-lg text-xs font-semibold bg-white text-navy border border-navy/20 cursor-pointer" data-i18n="forms.ownerTab">Land Owner Partnership</button>
+          </div>
+          <div id="home-enquiry-form-host"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="/src/js/pages/home.js"></script>
+</body>
+</html>

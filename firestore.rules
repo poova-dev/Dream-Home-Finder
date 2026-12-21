@@ -1,0 +1,432 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (Phase 3 Architecture & Lifecycle States)
+// ===============================================================
+//
+// Collection: projects
+// Document ID: {projectId} (matches refId, e.g., DHF-CHN-001)
+// Fields:
+//   - id: string (optional, <= 64 chars)
+//   - refId: string (required, immutable on update, 1..64 chars, must equal projectId)
+//   - corridorId: string (required, 1..64 chars)
+//   - corridorSlug: string (optional, <= 64 chars)
+//   - propertyType: string (required, 1..64 chars)
+//   - highwayProximity: string (required, 'on-road' | 'near-highway')
+//   - status: string (required, 'draft' | 'published' | 'sold_out' | 'archived')
+//   - pricePerSqFt: string | number | localized map (optional)
+//   - plotAvailability: string | number | map (optional)
+//   - isDemo: bool (optional)
+//   - featured: bool (optional)
+//   - brochureProtected: bool (optional)
+//   - title: map (optional, localized { en, ta }, <= 300 chars each)
+//   - generalLocation: map (optional, localized { en, ta }, <= 300 chars each)
+//   - verifiedPrice: map (optional, localized { en, ta }, <= 200 chars each)
+//   - plotSizes: map (optional, localized { en, ta }, <= 200 chars each)
+//   - approvalInfo: map (optional, localized { en, ta }, <= 500 chars each)
+//   - amenities: map (optional, localized { en: list <= 30, ta: list <= 30 })
+//   - images: list (optional, <= 20 items)
+//   - createdAt: timestamp or string (optional, string <= 40 chars)
+//   - updatedAt: timestamp (optional)
+//
+// Subcollection: projects/{projectId}/confidential
+// Document ID: {docId} (e.g., details)
+//   - Restricted strictly to authenticated admin and advisor staff.
+//
+// Collection: corridors
+// Document ID: {corridorId}
+//   - Publicly readable; writable by admin only.
+//
+// Collection: leads
+// Document ID: {leadId} (auto-generated)
+// Fields:
+//   - fullName: string (required, 1..120 chars)
+//   - phone: string (required, 8..25 chars)
+//   - email: string (optional, <= 160 chars)
+//   - type: string (required, 'buyer' | 'landowner' | 'brochure' | 'site-visit')
+//   - status: string (required; 'new' on public create;
+//     'new' | 'contacted' | 'interested' | 'site-visit-scheduled' |
+//     'site-visit-completed' | 'negotiation' | 'closed' | 'lost' on staff update)
+//   - consent: bool (required, must be true)
+//   - brochureAuthorized: bool (required; must be false on public create)
+//   - brochureRevoked: bool (optional; must be false if present on public create)
+//   - brochureAccessToken: string (required on create, immutable on update, 32..128 chars)
+//   - preferredCorridor, budget, projectRef, enquirySource, visitDate,
+//     landLocation, landExtent, landType, message, createdAtIso, createdAt
+//   - Staff-only fields (rejected on public create):
+//     updatedAt, lastBrochureAccessedAt, assignedAdvisorUid, assignedAdvisorName,
+//     internalNotes, brochureTokenExpiresAt, followUpDate, statusHistory
+//
+// Collection: siteVisits
+// Document ID: {visitId}
+//   - Read/write by staff (admin | advisor) only.
+//
+// Collection: testimonials
+// Document ID: {testimonialId}
+//   - Publicly readable ONLY when published == true; staff can read all and write.
+//
+// Collection: users
+// Document ID: {uid}
+//   - Readable by document owner or admin; writable by admin only.
+//
+// Collection: settings
+// Document ID: {settingId}
+//   - Readable by staff; writable by admin only.
+//
+// Collection: auditLogs
+// Document ID: {logId}
+//   - Readable by admin only; creatable by staff only; immutable (no update/delete).
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+             (
+               ('role' in request.auth.token && request.auth.token.role == 'admin') ||
+               (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+                get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
+             );
+    }
+
+    function isAdvisor() {
+      return isAuthenticated() &&
+             (
+               ('role' in request.auth.token && request.auth.token.role == 'advisor') ||
+               (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+                get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'advisor')
+             );
+    }
+
+    function isStaff() {
+      return isAdmin() || isAdvisor();
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function validString(data, field, minLen, maxLen) {
+      return (field in data) &&
+             data[field] is string &&
+             data[field].size() >= minLen &&
+             data[field].size() <= maxLen;
+    }
+
+    function validOptionalString(data, field, maxLen) {
+      return !(field in data) ||
+             (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() <= 160 &&
+             email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isValidLocalizedMap(val, maxLen) {
+      return val is map &&
+             val.keys().hasOnly(['en', 'ta']) &&
+             validOptionalString(val, 'en', maxLen) &&
+             validOptionalString(val, 'ta', maxLen);
+    }
+
+    function isValidAmenitiesMap(val) {
+      return val is map &&
+             val.keys().hasOnly(['en', 'ta']) &&
+             (!('en' in val) || (val.en is list && val.en.size() <= 30)) &&
+             (!('ta' in val) || (val.ta is list && val.ta.size() <= 30));
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidProject(data, projectId) {
+      return hasRequiredFields(['refId', 'corridorId', 'propertyType', 'highwayProximity', 'status']) &&
+             hasOnlyAllowedFields([
+               'id', 'refId', 'corridorId', 'corridorSlug', 'propertyType',
+               'highwayProximity', 'status', 'pricePerSqFt', 'plotAvailability',
+               'isDemo', 'featured', 'brochureProtected',
+               'title', 'generalLocation', 'verifiedPrice', 'plotSizes',
+               'approvalInfo', 'amenities', 'images', 'createdAt', 'updatedAt'
+             ]) &&
+             validString(data, 'refId', 1, 64) &&
+             data.refId == projectId &&
+             validString(data, 'corridorId', 1, 64) &&
+             validString(data, 'propertyType', 1, 64) &&
+             data.highwayProximity in ['on-road', 'near-highway'] &&
+             data.status in ['draft', 'published', 'sold_out', 'archived'] &&
+             (!('pricePerSqFt' in data) ||
+              (data.pricePerSqFt is string && data.pricePerSqFt.size() <= 100) ||
+              (data.pricePerSqFt is number && data.pricePerSqFt >= 0) ||
+              isValidLocalizedMap(data.pricePerSqFt, 100)) &&
+             (!('plotAvailability' in data) ||
+              (data.plotAvailability is string && data.plotAvailability.size() <= 200) ||
+              (data.plotAvailability is number && data.plotAvailability >= 0) ||
+              (data.plotAvailability is map && data.plotAvailability.keys().size() <= 10)) &&
+             validOptionalString(data, 'id', 64) &&
+             validOptionalString(data, 'corridorSlug', 64) &&
+             (!('isDemo' in data) || data.isDemo is bool) &&
+             (!('featured' in data) || data.featured is bool) &&
+             (!('brochureProtected' in data) || data.brochureProtected is bool) &&
+             (!('title' in data) || isValidLocalizedMap(data.title, 300)) &&
+             (!('generalLocation' in data) || isValidLocalizedMap(data.generalLocation, 300)) &&
+             (!('verifiedPrice' in data) || isValidLocalizedMap(data.verifiedPrice, 200)) &&
+             (!('plotSizes' in data) || isValidLocalizedMap(data.plotSizes, 200)) &&
+             (!('approvalInfo' in data) || isValidLocalizedMap(data.approvalInfo, 500)) &&
+             (!('amenities' in data) || isValidAmenitiesMap(data.amenities)) &&
+             (!('images' in data) || (data.images is list && data.images.size() <= 20)) &&
+             (!('createdAt' in data) || data.createdAt is timestamp || (data.createdAt is string && data.createdAt.size() <= 40)) &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidConfidentialDoc(data) {
+      return data is map &&
+             data.keys().size() <= 30 &&
+             validOptionalString(data, 'brochureStoragePath', 500) &&
+             validOptionalString(data, 'developerName', 120) &&
+             validOptionalString(data, 'developerPhone', 40) &&
+             validOptionalString(data, 'developerEmail', 160) &&
+             validOptionalString(data, 'exactCoordinates', 120) &&
+             validOptionalString(data, 'channelPartnerAgreement', 500) &&
+             validOptionalString(data, 'internalNotes', 5000) &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidCorridor(data) {
+      return data is map &&
+             data.keys().size() <= 40 &&
+             validOptionalString(data, 'id', 64) &&
+             validOptionalString(data, 'slug', 64) &&
+             (!('createdAt' in data) || data.createdAt is timestamp) &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidLeadBase(data) {
+      return hasRequiredFields(['fullName', 'phone', 'consent', 'type', 'status', 'brochureAuthorized']) &&
+             hasOnlyAllowedFields([
+               'type', 'fullName', 'phone', 'email', 'preferredCorridor',
+               'budget', 'projectRef', 'enquirySource', 'visitDate',
+               'landLocation', 'landExtent', 'landType', 'message',
+               'consent', 'status', 'brochureAuthorized', 'brochureRevoked',
+               'brochureAccessToken', 'brochureTokenExpiresAt',
+               'assignedAdvisorUid', 'assignedAdvisorName', 'internalNotes',
+               'followUpDate', 'statusHistory',
+               'createdAtIso', 'createdAt', 'updatedAt', 'lastBrochureAccessedAt'
+             ]) &&
+             validString(data, 'fullName', 1, 120) &&
+             validString(data, 'phone', 8, 25) &&
+             data.consent == true &&
+             data.type in ['buyer', 'landowner', 'brochure', 'site-visit'] &&
+             data.brochureAuthorized is bool &&
+             (!('brochureRevoked' in data) || data.brochureRevoked is bool) &&
+             validOptionalString(data, 'brochureAccessToken', 128) &&
+             validOptionalString(data, 'email', 160) &&
+             validOptionalString(data, 'preferredCorridor', 80) &&
+             validOptionalString(data, 'budget', 80) &&
+             validOptionalString(data, 'projectRef', 64) &&
+             validOptionalString(data, 'enquirySource', 200) &&
+             validOptionalString(data, 'visitDate', 40) &&
+             validOptionalString(data, 'landLocation', 200) &&
+             validOptionalString(data, 'landExtent', 80) &&
+             validOptionalString(data, 'landType', 80) &&
+             validOptionalString(data, 'message', 2000) &&
+             validOptionalString(data, 'createdAtIso', 40) &&
+             (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidLeadCreate(data) {
+      return isValidLeadBase(data) &&
+             validString(data, 'brochureAccessToken', 32, 128) &&
+             data.status == 'new' &&
+             data.brochureAuthorized == false &&
+             (!('brochureRevoked' in data) || data.brochureRevoked == false) &&
+             !('updatedAt' in data) &&
+             !('lastBrochureAccessedAt' in data) &&
+             !('assignedAdvisorUid' in data) &&
+             !('assignedAdvisorName' in data) &&
+             !('internalNotes' in data) &&
+             !('brochureTokenExpiresAt' in data) &&
+             !('followUpDate' in data) &&
+             !('statusHistory' in data);
+    }
+
+    function isValidLeadUpdate(data) {
+      return isValidLeadBase(data) &&
+             data.status in [
+               'new', 'contacted', 'interested',
+               'site-visit-scheduled', 'site-visit-completed',
+               'negotiation', 'closed', 'lost'
+             ] &&
+             validOptionalString(data, 'assignedAdvisorUid', 128) &&
+             validOptionalString(data, 'assignedAdvisorName', 120) &&
+             validOptionalString(data, 'internalNotes', 5000) &&
+             validOptionalString(data, 'followUpDate', 40) &&
+             (!('brochureTokenExpiresAt' in data) || data.brochureTokenExpiresAt is timestamp || (data.brochureTokenExpiresAt is string && data.brochureTokenExpiresAt.size() <= 40)) &&
+             (!('statusHistory' in data) || (data.statusHistory is list && data.statusHistory.size() <= 50)) &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp) &&
+             (!('lastBrochureAccessedAt' in data) || data.lastBrochureAccessedAt is timestamp);
+    }
+
+    function isValidSiteVisit(data) {
+      return data is map &&
+             data.keys().size() <= 25 &&
+             validOptionalString(data, 'leadId', 128) &&
+             validOptionalString(data, 'customerName', 120) &&
+             validOptionalString(data, 'phone', 25) &&
+             validOptionalString(data, 'projectRef', 64) &&
+             validOptionalString(data, 'corridorId', 64) &&
+             validOptionalString(data, 'visitDate', 40) &&
+             validOptionalString(data, 'assignedAdvisor', 120) &&
+             validOptionalString(data, 'assignedAdvisorUid', 128) &&
+             (!('status' in data) || data.status in ['scheduled', 'completed', 'cancelled', 'rescheduled', 'no-show']) &&
+             validOptionalString(data, 'notes', 2000) &&
+             validOptionalString(data, 'createdAtIso', 40) &&
+             (!('createdAt' in data) || data.createdAt is timestamp) &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidTestimonial(data) {
+      return data is map &&
+             hasRequiredFields(['published']) &&
+             data.keys().size() <= 20 &&
+             data.published is bool &&
+             validOptionalString(data, 'authorName', 120) &&
+             validOptionalString(data, 'location', 120) &&
+             validOptionalString(data, 'projectRef', 64) &&
+             validOptionalString(data, 'quote', 1500) &&
+             (!('rating' in data) || (data.rating is number && data.rating >= 1 && data.rating <= 5)) &&
+             (!('createdAt' in data) || data.createdAt is timestamp) &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidUser(data, uid) {
+      return hasRequiredFields(['role']) &&
+             hasOnlyAllowedFields(['uid', 'email', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+             data.role in ['admin', 'advisor', 'user'] &&
+             (!('uid' in data) || (data.uid is string && data.uid == uid)) &&
+             (!('email' in data) || isValidEmail(data.email)) &&
+             validOptionalString(data, 'displayName', 120) &&
+             (!('createdAt' in data) || data.createdAt is timestamp) &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidSetting(data) {
+      return data is map &&
+             data.keys().size() <= 50 &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidAuditLog(data) {
+      return data is map &&
+             hasRequiredFields(['action']) &&
+             data.keys().size() <= 20 &&
+             validString(data, 'action', 1, 80) &&
+             validOptionalString(data, 'actorUid', 128) &&
+             validOptionalString(data, 'refId', 64) &&
+             validOptionalString(data, 'leadId', 128) &&
+             (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. Public & Staff Project Listings
+    match /projects/{projectId} {
+      allow read: if (resource != null && resource.data.status == 'published') || isStaff();
+      allow create: if isStaff() && isValidProject(request.resource.data, projectId);
+      allow update: if isStaff() &&
+                    isValidProject(request.resource.data, projectId) &&
+                    areImmutableFieldsUnchanged(['refId']);
+      allow delete: if isAdmin();
+
+      // 2. Confidential Project Details (developer contacts, coordinates, agreements, brochure paths)
+      match /confidential/{docId} {
+        allow read: if isStaff();
+        allow create, update: if isStaff() && isValidConfidentialDoc(request.resource.data);
+        allow delete: if isStaff();
+      }
+    }
+
+    // 3. Highway Corridors
+    match /corridors/{corridorId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidCorridor(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // 4. Leads / Enquiries
+    match /leads/{leadId} {
+      allow create: if isValidLeadCreate(request.resource.data);
+      allow read: if isStaff();
+      allow update: if isStaff() &&
+                    isValidLeadUpdate(request.resource.data) &&
+                    areImmutableFieldsUnchanged(['brochureAccessToken', 'createdAt', 'createdAtIso']);
+      allow delete: if isAdmin();
+    }
+
+    // 5. Site Visits
+    match /siteVisits/{visitId} {
+      allow read: if isStaff();
+      allow create, update: if isStaff() && isValidSiteVisit(request.resource.data);
+      allow delete: if isStaff();
+    }
+
+    // 6. Client Testimonials
+    match /testimonials/{testimonialId} {
+      allow read: if (resource != null && resource.data.published == true) || isStaff();
+      allow create, update: if isStaff() && isValidTestimonial(request.resource.data);
+      allow delete: if isStaff();
+    }
+
+    // 7. User Profiles & Roles (admin-only writes prevent privilege escalation)
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update: if isAdmin() && isValidUser(request.resource.data, uid);
+      allow delete: if isAdmin();
+    }
+
+    // 8. Application Settings
+    match /settings/{settingId} {
+      allow read: if isStaff();
+      allow create, update: if isAdmin() && isValidSetting(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // 9. Immutable Audit Logs
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isStaff() && isValidAuditLog(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // 10. Default Deny Everything Else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
