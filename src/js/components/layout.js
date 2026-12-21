@@ -5,6 +5,7 @@ import { isDemoPreviewMode, setDemoPreviewMode } from '../services/propertyServi
 import { attachSlidingIndicator, inViewReveal } from '../utils/motionPrimitives.js';
 
 export function initLayout(activeNav = '') {
+  dismissPreloader();
   enforceDemoNoIndex();
   renderHeader(activeNav);
   renderFooter();
@@ -17,6 +18,28 @@ export function initLayout(activeNav = '') {
     renderFooter();
     applyTranslations();
   });
+}
+
+function dismissPreloader() {
+  const preloader = document.getElementById('dhf-preloader');
+  if (!preloader) return;
+
+  const hide = () => {
+    if (preloader.dataset.dismissed === '1') return;
+    preloader.dataset.dismissed = '1';
+    preloader.classList.add('is-hidden');
+    window.setTimeout(() => preloader.remove(), 600);
+  };
+
+  const minDelay = new Promise((resolve) => window.setTimeout(resolve, 550));
+  const pageReady =
+    document.readyState === 'complete'
+      ? Promise.resolve()
+      : new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
+
+  Promise.all([minDelay, pageReady]).then(hide);
+  // Safety fallback so preloader never blocks the page
+  window.setTimeout(hide, 2200);
 }
 
 function enforceDemoNoIndex() {

@@ -166,10 +166,73 @@
   animation-play-state: paused;
 }
 
+/* Professional Brand Preloader */
+#dhf-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 42%, #133256 0%, #0B213A 48%, #071628 100%);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.55s ease;
+}
+
+#dhf-preloader.is-hidden {
+  opacity: 0;
+  transform: scale(1.025);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@keyframes dhfPreloaderSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dhfPreloaderPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+}
+
+@keyframes dhfPreloaderBar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.dhf-preloader-ring {
+  animation: dhfPreloaderSpin 1.6s linear infinite;
+}
+
+.dhf-preloader-logo {
+  animation: dhfPreloaderPulse 2.2s ease-in-out infinite;
+}
+
+.dhf-preloader-bar {
+  animation: dhfPreloaderBar 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in-up,
   .mp-shimmer,
-  .mp-marquee-track {
+  .mp-marquee-track,
+  .dhf-preloader-ring,
+  .dhf-preloader-logo,
+  .dhf-preloader-bar {
     animation: none !important;
   }
   .mp-shimmer {
