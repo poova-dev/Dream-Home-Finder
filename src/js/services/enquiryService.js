@@ -29,7 +29,7 @@ export const LEAD_STATUSES = [
 ];
 
 export function buildWhatsAppUrl(messageText) {
-  const phone = '917406166611';
+  const phone = '916385633681';
   return `https://wa.me/${phone}?text=${encodeURIComponent(messageText)}`;
 }
 

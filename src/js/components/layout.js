@@ -143,7 +143,7 @@ function renderHeader(activeNav) {
           )
           .join('')}
         <div class="pt-3 border-t border-white/10 flex flex-wrap gap-2">
-          <a href="tel:+917406166611" class="flex-1 text-center px-3 py-2.5 rounded-lg bg-forest text-ivory text-xs font-semibold">
+          <a href="tel:+916385633681" class="flex-1 text-center px-3 py-2.5 rounded-lg bg-forest text-ivory text-xs font-semibold">
             ${t('common.callNow')}
           </a>
         </div>
@@ -225,13 +225,14 @@ function renderFooter() {
         <div class="space-y-4">
           <h4 class="font-display text-base font-semibold text-gold mb-4">${t('footer.legalHeading')}</h4>
           <div class="text-sm text-ivory/85 space-y-2">
-            <p><strong>${t('brand.founderName')}</strong></p>
+            <p><strong>${t('brand.founderName')}</strong> <span class="text-xs text-ivory/65">(${t('brand.founderCredentials')})</span></p>
             <p>
-              <a href="tel:+917406166611" class="text-gold hover:underline font-semibold">
+              <a href="tel:+916385633681" class="text-gold hover:underline font-semibold">
                 ${t('brand.phoneDisplay')}
               </a>
             </p>
             <p>${t('brand.address')}</p>
+            <p class="text-xs text-ivory/65">${t('brand.branches')}</p>
           </div>
           <ul class="space-y-2 text-sm text-ivory/75 pt-2">
             <li><a href="/privacy.html" class="hover:text-gold transition-colors">${t('footer.privacyTerms')}</a></li>
@@ -257,7 +258,7 @@ function renderFloatingActions() {
   // Left-side Call icon button (logo only, no phone number text)
   const callBtn = document.createElement('a');
   callBtn.id = 'floating-call-btn';
-  callBtn.href = 'tel:+917406166611';
+  callBtn.href = 'tel:+916385633681';
   callBtn.setAttribute('aria-label', 'Call Dream Home Finder');
   callBtn.className =
     'fixed bottom-5 left-5 z-40 w-12 h-12 rounded-full bg-navy text-gold border-2 border-gold/70 shadow-lg hover:bg-navy-light hover:scale-105 transition-all flex items-center justify-center';

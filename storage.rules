@@ -22,6 +22,22 @@ service firebase.storage {
         && request.resource.contentType == 'application/pdf';
     }
 
+    // Consented customer testimonial videos (public read, staff write, <= 100MB video/*)
+    match /testimonials/videos/{allPaths=**} {
+      allow read: if true;
+      allow write: if isStaff()
+        && request.resource.size < 100 * 1024 * 1024
+        && request.resource.contentType.matches('video/.*');
+    }
+
+    // Consented customer testimonial photos (public read, staff write, <= 10MB image/*)
+    match /testimonials/photos/{allPaths=**} {
+      allow read: if true;
+      allow write: if isStaff()
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

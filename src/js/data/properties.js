@@ -1,17 +1,27 @@
 import { CORRIDORS } from './corridors.js';
 
 export const PROPERTY_TYPES = {
-  RESIDENTIAL_PLOT: 'residential-plot',
   VILLA_PLOT: 'villa-plot',
   GATED_COMMUNITY: 'gated-community',
+  DTCP_APPROVED: 'dtcp-approved',
+  RERA_REGISTERED: 'rera-registered',
+  RESIDENTIAL_PLOT: 'residential-plot',
+  HIGHWAY_FACING: 'highway-facing',
+  PREMIUM_RESIDENTIAL: 'premium-residential',
+  LAND_INVESTMENT: 'land-investment',
   FARM_LAND: 'farm-land',
   RESALE_HOME: 'resale-home',
 };
 
 export const PROPERTY_TYPE_LABELS = {
-  'residential-plot': { en: 'Residential Plots', ta: 'குடியிருப்பு மனைகள்' },
   'villa-plot': { en: 'Premium Villa Plots', ta: 'பிரீமியம் வில்லா மனைகள்' },
-  'gated-community': { en: 'Gated Community', ta: 'கேடட் கம்யூனிட்டி' },
+  'gated-community': { en: 'Gated Community Plots', ta: 'கேடட் கம்யூனிட்டி மனைகள்' },
+  'dtcp-approved': { en: 'DTCP Approved Layouts', ta: 'DTCP அங்கீகார மனைப்பிரிவுகள்' },
+  'rera-registered': { en: 'RERA Registered Projects', ta: 'RERA பதிவு செய்யப்பட்ட திட்டங்கள்' },
+  'residential-plot': { en: 'Residential Investment Plots', ta: 'குடியிருப்பு முதலீட்டு மனைகள்' },
+  'highway-facing': { en: 'Highway-Facing Properties', ta: 'நெடுஞ்சாலை முகப்பு சொத்துகள்' },
+  'premium-residential': { en: 'Premium Residential Developments', ta: 'பிரீமியம் குடியிருப்பு திட்டங்கள்' },
+  'land-investment': { en: 'Land Investment Opportunities', ta: 'நில முதலீட்டு வாய்ப்புகள்' },
   'farm-land': { en: 'Farm Lands', ta: 'விவசாய நிலங்கள்' },
   'resale-home': { en: 'House Finding & Resale', ta: 'வீடு & மறுவிற்பனை' },
 };
@@ -42,13 +52,14 @@ const CORRIDOR_CODES = {
 };
 
 const TYPE_SEQUENCE = [
+  PROPERTY_TYPES.VILLA_PLOT,
   PROPERTY_TYPES.GATED_COMMUNITY,
-  PROPERTY_TYPES.VILLA_PLOT,
+  PROPERTY_TYPES.DTCP_APPROVED,
+  PROPERTY_TYPES.RERA_REGISTERED,
   PROPERTY_TYPES.RESIDENTIAL_PLOT,
-  PROPERTY_TYPES.VILLA_PLOT,
-  PROPERTY_TYPES.RESIDENTIAL_PLOT,
-  PROPERTY_TYPES.FARM_LAND,
-  PROPERTY_TYPES.RESALE_HOME,
+  PROPERTY_TYPES.HIGHWAY_FACING,
+  PROPERTY_TYPES.PREMIUM_RESIDENTIAL,
+  PROPERTY_TYPES.LAND_INVESTMENT,
 ];
 
 function buildDraftShowcase() {

@@ -1,6 +1,6 @@
 # Dream Home Finder — Trichy Real Estate Channel Partner
 
-Official web platform for **Dream Home Finder**, established on **23 May 2021** by **Mr. R. Narayanasamy** in Tiruchirappalli (Trichy), Tamil Nadu.
+Official web platform for **Dream Home Finder**, established in **2021** by **AR. Narayanasamy** (`DECE, BCA, MBA`) — Founder & Director, Trichy Main Branch, Tamil Nadu.
 
 ## Architecture & Tech Stack
 - **Frontend**: HTML5, Tailwind CSS v4, Modular ES6 JavaScript, Vite multi-page build

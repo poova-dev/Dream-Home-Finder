@@ -126,7 +126,7 @@ function renderDetail() {
                 ${t('common.whatsappEnquire')}
               </a>
             </div>
-            <a href="tel:+917406166611" class="block text-center px-4 py-3 rounded-lg border border-ivory/30 text-ivory font-semibold text-xs hover:border-gold">
+            <a href="tel:+916385633681" class="block text-center px-4 py-3 rounded-lg border border-ivory/30 text-ivory font-semibold text-xs hover:border-gold">
               ${t('common.callNow')}
             </a>
           </div>

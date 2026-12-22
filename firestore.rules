@@ -63,7 +63,24 @@ rules_version = '2';
 //
 // Collection: testimonials
 // Document ID: {testimonialId}
-//   - Publicly readable ONLY when published == true; staff can read all and write.
+// Fields:
+//   - customerName: string (optional, <= 100 chars)
+//   - projectName: string (optional, <= 120 chars)
+//   - videoUrl: string (optional, <= 500 chars)
+//   - photoUrl: string (optional, <= 500 chars)
+//   - quoteEn: string (optional, <= 500 chars)
+//   - quoteTa: string (optional, <= 500 chars)
+//   - consentVideo: bool (required; must be true when status == 'published')
+//   - consentName: bool (optional)
+//   - consentProject: bool (optional)
+//   - consentPhoto: bool (optional)
+//   - status: string (required, 'draft' | 'published')
+//   - createdAtIso: string (optional, immutable on update, <= 40 chars)
+//   - updatedAtIso: string (optional, <= 40 chars)
+//   - createdAt: timestamp (optional, immutable on update)
+//   - updatedAt: timestamp (optional)
+//   - Publicly readable ONLY when status == 'published' && consentVideo == true;
+//     staff (admin/advisor) can read drafts and create/update/delete.
 //
 // Collection: users
 // Document ID: {uid}
@@ -311,14 +328,27 @@ service cloud.firestore {
 
     function isValidTestimonial(data) {
       return data is map &&
-             hasRequiredFields(['published']) &&
-             data.keys().size() <= 20 &&
-             data.published is bool &&
-             validOptionalString(data, 'authorName', 120) &&
-             validOptionalString(data, 'location', 120) &&
-             validOptionalString(data, 'projectRef', 64) &&
-             validOptionalString(data, 'quote', 1500) &&
-             (!('rating' in data) || (data.rating is number && data.rating >= 1 && data.rating <= 5)) &&
+             hasRequiredFields(['status', 'consentVideo']) &&
+             hasOnlyAllowedFields([
+               'customerName', 'projectName', 'videoUrl', 'photoUrl',
+               'quoteEn', 'quoteTa',
+               'consentVideo', 'consentName', 'consentProject', 'consentPhoto',
+               'status', 'createdAtIso', 'updatedAtIso', 'createdAt', 'updatedAt'
+             ]) &&
+             data.status in ['draft', 'published'] &&
+             data.consentVideo is bool &&
+             (data.status != 'published' || data.consentVideo == true) &&
+             (!('consentName' in data) || data.consentName is bool) &&
+             (!('consentProject' in data) || data.consentProject is bool) &&
+             (!('consentPhoto' in data) || data.consentPhoto is bool) &&
+             validOptionalString(data, 'customerName', 100) &&
+             validOptionalString(data, 'projectName', 120) &&
+             validOptionalString(data, 'videoUrl', 500) &&
+             validOptionalString(data, 'photoUrl', 500) &&
+             validOptionalString(data, 'quoteEn', 500) &&
+             validOptionalString(data, 'quoteTa', 500) &&
+             validOptionalString(data, 'createdAtIso', 40) &&
+             validOptionalString(data, 'updatedAtIso', 40) &&
              (!('createdAt' in data) || data.createdAt is timestamp) &&
              (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
@@ -398,8 +428,13 @@ service cloud.firestore {
 
     // 6. Client Testimonials
     match /testimonials/{testimonialId} {
-      allow read: if (resource != null && resource.data.published == true) || isStaff();
-      allow create, update: if isStaff() && isValidTestimonial(request.resource.data);
+      allow read: if (resource != null &&
+                      resource.data.status == 'published' &&
+                      resource.data.consentVideo == true) || isStaff();
+      allow create: if isStaff() && isValidTestimonial(request.resource.data);
+      allow update: if isStaff() &&
+                    isValidTestimonial(request.resource.data) &&
+                    areImmutableFieldsUnchanged(['createdAt', 'createdAtIso']);
       allow delete: if isStaff();
     }
 

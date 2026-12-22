@@ -27,6 +27,12 @@ import {
   scheduleSiteVisit,
   exportLeadsToCsv,
 } from '../services/enquiryService.js';
+import {
+  fetchTestimonials,
+  saveTestimonial,
+  removeTestimonial,
+  uploadTestimonialFile,
+} from '../services/testimonialService.js';
 
 initLayout('admin');
 
@@ -354,7 +360,7 @@ function setupTabs() {
           ? 'px-4 py-2 rounded-lg text-xs font-semibold bg-navy text-ivory cursor-pointer'
           : 'px-4 py-2 rounded-lg text-xs font-semibold bg-white text-navy border border-navy/20 cursor-pointer';
       });
-      ['leads', 'visits', 'projects', 'media', 'staff'].forEach((t) => {
+      ['leads', 'visits', 'projects', 'media', 'testimonials', 'staff'].forEach((t) => {
         document.getElementById(`tab-${t}`)?.classList.toggle('hidden', t !== target);
       });
     });
@@ -564,6 +570,175 @@ document.getElementById('media-upload-btn')?.addEventListener('click', async () 
   }
 });
 
+let cachedStories = [];
+
+async function loadStoriesAdmin() {
+  const host = document.getElementById('admin-stories-list');
+  if (!host) return;
+  cachedStories = await fetchTestimonials({ includeDrafts: true });
+
+  if (!cachedStories.length) {
+    host.innerHTML = `<div class="p-6 bg-white rounded-xl border border-navy/10 text-xs text-navy/70">No customer stories uploaded yet. Use the form on the left to add a consent-verified video testimonial.</div>`;
+    return;
+  }
+
+  host.innerHTML = cachedStories
+    .map(
+      (s) => `
+    <div class="bg-white rounded-xl p-4 border border-navy/10 space-y-2 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="space-y-0.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <strong class="text-navy text-sm">${s.customerName || 'Unnamed Customer'}</strong>
+            ${s.projectName ? `<span class="text-navy/60">• ${s.projectName}</span>` : ''}
+            <span class="px-2 py-0.5 rounded font-semibold uppercase text-[10px] ${
+              s.status === 'published'
+                ? 'bg-forest text-ivory'
+                : 'bg-amber-100 text-amber-900'
+            }">${s.status}</span>
+          </div>
+          <p class="text-[11px] text-navy/60">
+            Consent:
+            ${s.consentVideo ? '✓ Video' : '✕ Video'} •
+            ${s.consentName ? '✓ Name' : '✕ Name'} •
+            ${s.consentProject ? '✓ Project' : '✕ Project'} •
+            ${s.consentPhoto ? '✓ Photo' : '✕ Photo'}
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" data-story-edit="${s.id}" class="px-2.5 py-1 rounded border border-navy/20 hover:bg-ivory cursor-pointer">Edit</button>
+          <button type="button" data-story-del="${s.id}" class="px-2.5 py-1 rounded border border-red-200 text-red-700 hover:bg-red-50 cursor-pointer">Delete</button>
+        </div>
+      </div>
+      <p class="text-navy/80 italic">“${s.quoteEn || s.quoteTa || ''}”</p>
+      ${s.videoUrl ? `<p class="text-[11px] font-mono text-forest truncate">${s.videoUrl}</p>` : ''}
+    </div>`
+    )
+    .join('');
+
+  host.querySelectorAll('[data-story-edit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const story = cachedStories.find((x) => x.id === btn.getAttribute('data-story-edit'));
+      if (!story) return;
+      document.getElementById('story-id').value = story.id;
+      document.getElementById('story-name').value = story.customerName || '';
+      document.getElementById('story-project').value = story.projectName || '';
+      document.getElementById('story-video-url').value = story.videoUrl || '';
+      document.getElementById('story-photo-url').value = story.photoUrl || '';
+      document.getElementById('story-quote-en').value = story.quoteEn || '';
+      document.getElementById('story-quote-ta').value = story.quoteTa || '';
+      document.getElementById('story-consent-video').checked = Boolean(story.consentVideo);
+      document.getElementById('story-consent-name').checked = Boolean(story.consentName);
+      document.getElementById('story-consent-project').checked = Boolean(story.consentProject);
+      document.getElementById('story-consent-photo').checked = Boolean(story.consentPhoto);
+      document.getElementById('story-status').value = story.status || 'draft';
+    });
+  });
+
+  host.querySelectorAll('[data-story-del]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-story-del');
+      if (!confirm('Delete this customer story?')) return;
+      await removeTestimonial(id);
+      loadStoriesAdmin();
+    });
+  });
+}
+
+document.getElementById('story-reset-btn')?.addEventListener('click', () => {
+  document.getElementById('testimonial-crud-form')?.reset();
+  const idEl = document.getElementById('story-id');
+  if (idEl) idEl.value = '';
+});
+
+document.getElementById('refresh-stories-btn')?.addEventListener('click', loadStoriesAdmin);
+
+document.getElementById('story-upload-video-btn')?.addEventListener('click', async () => {
+  const file = document.getElementById('story-video-file')?.files?.[0];
+  const feedback = document.getElementById('story-feedback');
+  const progWrap = document.getElementById('story-video-progress');
+  const progBar = document.getElementById('story-video-progress-bar');
+  if (!file) {
+    feedback.textContent = 'Select a video file (MP4/WebM/OGG) first.';
+    feedback.className = 'p-2.5 rounded-lg bg-amber-50 text-amber-900';
+    return;
+  }
+  try {
+    progWrap.classList.remove('hidden');
+    const url = await uploadTestimonialFile(file, 'video', (pct) => {
+      progBar.style.width = `${pct}%`;
+    });
+    document.getElementById('story-video-url').value = url;
+    feedback.textContent = 'Video uploaded successfully.';
+    feedback.className = 'p-2.5 rounded-lg bg-emerald-50 text-emerald-900';
+  } catch (err) {
+    feedback.textContent = err.message;
+    feedback.className = 'p-2.5 rounded-lg bg-red-50 text-red-800';
+  }
+});
+
+document.getElementById('story-upload-photo-btn')?.addEventListener('click', async () => {
+  const file = document.getElementById('story-photo-file')?.files?.[0];
+  const feedback = document.getElementById('story-feedback');
+  if (!file) {
+    feedback.textContent = 'Select a photo file (JPEG/PNG/WebP) first.';
+    feedback.className = 'p-2.5 rounded-lg bg-amber-50 text-amber-900';
+    return;
+  }
+  try {
+    const url = await uploadTestimonialFile(file, 'photo');
+    document.getElementById('story-photo-url').value = url;
+    feedback.textContent = 'Photo uploaded successfully.';
+    feedback.className = 'p-2.5 rounded-lg bg-emerald-50 text-emerald-900';
+  } catch (err) {
+    feedback.textContent = err.message;
+    feedback.className = 'p-2.5 rounded-lg bg-red-50 text-red-800';
+  }
+});
+
+document.getElementById('testimonial-crud-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const feedback = document.getElementById('story-feedback');
+  feedback.classList.remove('hidden');
+  const existingId = document.getElementById('story-id').value.trim() || null;
+  const consentVideo = document.getElementById('story-consent-video').checked;
+  const requestedStatus = document.getElementById('story-status').value;
+
+  if (requestedStatus === 'published' && !consentVideo) {
+    feedback.textContent = 'Cannot publish without checking video testimonial consent. Saving as Draft instead.';
+    feedback.className = 'p-2.5 rounded-lg bg-amber-50 text-amber-900';
+  }
+
+  try {
+    const saved = await saveTestimonial(
+      {
+        customerName: document.getElementById('story-name').value,
+        projectName: document.getElementById('story-project').value,
+        videoUrl: document.getElementById('story-video-url').value,
+        photoUrl: document.getElementById('story-photo-url').value,
+        quoteEn: document.getElementById('story-quote-en').value,
+        quoteTa: document.getElementById('story-quote-ta').value,
+        consentVideo,
+        consentName: document.getElementById('story-consent-name').checked,
+        consentProject: document.getElementById('story-consent-project').checked,
+        consentPhoto: document.getElementById('story-consent-photo').checked,
+        status: requestedStatus,
+      },
+      existingId
+    );
+    if (!(requestedStatus === 'published' && !consentVideo)) {
+      feedback.textContent = `Saved story (${saved.status}).`;
+      feedback.className = 'p-2.5 rounded-lg bg-emerald-50 text-emerald-900';
+    }
+    e.target.reset();
+    document.getElementById('story-id').value = '';
+    loadStoriesAdmin();
+  } catch (err) {
+    feedback.textContent = err.message;
+    feedback.className = 'p-2.5 rounded-lg bg-red-50 text-red-800';
+  }
+});
+
 document.getElementById('refresh-leads-btn')?.addEventListener('click', loadLeads);
 document.getElementById('export-leads-csv-btn')?.addEventListener('click', () => {
   exportLeadsToCsv(cachedLeads);
@@ -582,6 +757,7 @@ function initAuth() {
     loadLeads();
     loadVisits();
     loadProjectsAdmin();
+    loadStoriesAdmin();
     return;
   }
 
@@ -628,6 +804,7 @@ function initAuth() {
     loadLeads();
     loadVisits();
     loadProjectsAdmin();
+    loadStoriesAdmin();
     loadStaffDirectory();
   });
 }

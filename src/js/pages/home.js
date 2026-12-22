@@ -1,6 +1,7 @@
 import { initLayout } from '../components/layout.js';
 import { CORRIDORS } from '../data/corridors.js';
 import { fetchProjects, setDemoPreviewMode } from '../services/propertyService.js';
+import { fetchTestimonials, getEmbedVideoUrl, isDirectVideoUrl } from '../services/testimonialService.js';
 import { DRAFT_PROPERTIES } from '../data/properties.js';
 import { renderPropertyCard, bindPropertyCardActions } from '../components/propertyCard.js';
 import { renderEnquiryForm, openEnquiryModal } from '../components/enquiryModal.js';
@@ -254,95 +255,130 @@ function renderFeatured() {
   bindPropertyCardActions(host, openEnquiryModal);
 }
 
-const GOOGLE_REVIEWS = [
-  {
-    name: 'Senthil Kumar R.',
-    location: 'Samayapuram, Trichy',
-    date: '2 weeks ago',
-    rating: 5,
-    text: {
-      en: 'Mr. Narayanasamy guided us clearly through every DTCP document and arranged a smooth site visit on the Trichy–Chennai highway. Zero pressure and honest advice.',
-      ta: 'திருச்சி–சென்னை நெடுஞ்சாலையில் உள்ள மனைக்கான அனைத்து DTCP ஆவணங்களையும் தெளிவாக விளக்கி நேர்மையான ஆலோசனை வழங்கினார்.',
-    },
-  },
-  {
-    name: 'Priya Venkatesh',
-    location: 'Thillai Nagar, Trichy',
-    date: '1 month ago',
-    rating: 5,
-    text: {
-      en: 'Very professional channel partner. They helped our family shortlist two gated community villa plots near Panjappur and coordinated everything until registration.',
-      ta: 'பஞ்சப்பூர் அருகே வில்லா மனை தேர்வு செய்வதில் இருந்து பத்திரப் பதிவு வரை மிகச் சிறப்பாக வழிகாட்டினார்கள்.',
-    },
-  },
-  {
-    name: 'Karthikeyan M.',
-    location: 'K.K. Nagar, Trichy',
-    date: '1 month ago',
-    rating: 5,
-    text: {
-      en: 'Transparent pricing and genuine corridor insights. We appreciated how they compared on-road vs near-highway plots before we finalized our investment.',
-      ta: 'விலை மற்றும் வழித்தட வளர்ச்சி குறித்த வெளிப்படையான தகவல்கள் எங்கள் முதலீட்டு முடிவுக்குப் பெரிதும் உதவியது.',
-    },
-  },
-  {
-    name: 'Meenakshi Sundaram',
-    location: 'Srirangam, Trichy',
-    date: '2 months ago',
-    rating: 5,
-    text: {
-      en: 'Reliable team for both residential plots and farm land enquiries. Prompt WhatsApp updates and punctual site visit coordination.',
-      ta: 'குடியிருப்பு மனைகள் மற்றும் பண்ணை நிலத் தகவல்களுக்கு மிகவும் நம்பகமான ஆலோசனைக் குழு.',
-    },
-  },
-  {
-    name: 'Aravind Raj',
-    location: 'Cantonment, Trichy',
-    date: '3 months ago',
-    rating: 5,
-    text: {
-      en: 'Unlike typical brokers, Dream Home Finder focuses on clear legal verification and long-term value. Highly recommended for Trichy buyers.',
-      ta: 'சட்டப்பூர்வ ஆவண சரிபார்ப்பு மற்றும் நீண்டகால மதிப்பிற்கு முன்னுரிமை அளிக்கும் சிறந்த நிறுவனம்.',
-    },
-  },
+const PORTFOLIO_CATEGORIES = [
+  { num: '01', en: 'Premium Villa Plots', ta: 'பிரீமியம் வில்லா மனைகள்', href: '/explore.html?type=villa-plot' },
+  { num: '02', en: 'Gated Community Plots', ta: 'கேடட் கம்யூனிட்டி மனைகள்', href: '/explore.html?type=gated-community' },
+  { num: '03', en: 'DTCP Approved Layouts', ta: 'DTCP அங்கீகார மனைப்பிரிவுகள்', href: '/explore.html?type=dtcp-approved' },
+  { num: '04', en: 'RERA Registered Projects', ta: 'RERA பதிவு செய்யப்பட்ட திட்டங்கள்', href: '/explore.html?type=rera-registered' },
+  { num: '05', en: 'Residential Investment Plots', ta: 'குடியிருப்பு முதலீட்டு மனைகள்', href: '/explore.html?type=residential-plot' },
+  { num: '06', en: 'Highway-Facing Properties', ta: 'நெடுஞ்சாலை முகப்பு சொத்துகள்', href: '/explore.html?type=highway-facing' },
+  { num: '07', en: 'Premium Residential Developments', ta: 'பிரீமியம் குடியிருப்பு திட்டங்கள்', href: '/explore.html?type=premium-residential' },
+  { num: '08', en: 'Land Investment Opportunities', ta: 'நில முதலீட்டு வாய்ப்புகள்', href: '/explore.html?type=land-investment' },
 ];
 
-function renderGoogleReviews() {
-  const host = document.getElementById('google-reviews-marquee');
+function renderPortfolioCategories() {
+  const host = document.getElementById('portfolio-categories-grid');
   if (!host) return;
   const lang = getLang();
 
-  const eyebrowEl = document.getElementById('reviews-eyebrow');
-  const titleEl = document.getElementById('reviews-title');
-  if (eyebrowEl) eyebrowEl.textContent = lang === 'ta' ? 'கூகுள் வாடிக்கையாளர் மதிப்புரைகள்' : 'Google Client Reviews';
-  if (titleEl) titleEl.textContent = lang === 'ta' ? 'திருச்சி குடும்பங்களின் நம்பிக்கைக்குரிய தேர்வு' : 'Trusted by Families Across Trichy';
+  host.innerHTML = PORTFOLIO_CATEGORIES.map(
+    (cat) => `
+    <a href="${cat.href}" class="group p-4 rounded-xl bg-ivory border border-navy/10 hover:border-gold hover:bg-white transition-all flex items-center gap-3">
+      <span class="w-8 h-8 rounded-lg bg-navy text-gold text-xs font-bold flex items-center justify-center shrink-0">${cat.num}</span>
+      <span class="text-xs sm:text-sm font-semibold text-navy group-hover:text-forest leading-snug">${cat[lang]}</span>
+    </a>`
+  ).join('');
+}
 
-  const cardHtml = (rev) => `
-    <article class="w-[300px] sm:w-[340px] shrink-0 bg-white rounded-2xl p-5 border border-navy/10 shadow-xs flex flex-col justify-between space-y-3 mx-2.5">
-      <div class="space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1 text-gold text-sm tracking-tight" aria-label="5 out of 5 stars">★★★★★</div>
-          <span class="text-[11px] font-medium text-navy/55">Google • ${rev.date}</span>
-        </div>
-        <p class="text-xs sm:text-sm text-navy/80 leading-relaxed line-clamp-4">“${rev.text[lang]}”</p>
-      </div>
-      <div class="pt-2 border-t border-navy/10 flex items-center justify-between">
-        <div>
-          <p class="text-xs font-bold text-navy">${rev.name}</p>
-          <p class="text-[11px] text-navy/60">${rev.location}</p>
-        </div>
-        <span class="w-7 h-7 rounded-full bg-navy/5 text-navy font-bold text-xs flex items-center justify-center">${rev.name.charAt(0)}</span>
-      </div>
-    </article>
-  `;
+const CUSTOMER_STORY_SLOTS = [
+  {
+    en: { label: 'Customer Video Story', caption: 'Genuine customer video testimonial & project story (published with consent).' },
+    ta: { label: 'வாடிக்கையாளர் வீடியோ கதை', caption: 'அனுமதியுடன் வெளியிடப்படும் உண்மையான வாடிக்கையாளர் வீடியோ அனுபவம்.' },
+  },
+  {
+    en: { label: 'Family Site Visit Story', caption: 'First-time plot buyers sharing their experience from enquiry to registration.' },
+    ta: { label: 'குடும்ப தளப் பார்வை அனுபவம்', caption: 'விசாரணை முதல் பத்திரப் பதிவு வரை குடும்பங்களின் உண்மையான அனுபவம்.' },
+  },
+  {
+    en: { label: 'Investor Journey Video', caption: 'Verified feedback from long-term investors across our Tamil Nadu branches.' },
+    ta: { label: 'முதலீட்டாளர் அனுபவ வீடியோ', caption: 'தமிழ்நாடு கிளைகளில் நீண்டகால முதலீட்டாளர்களின் சரிபார்க்கப்பட்ட கருத்து.' },
+  },
+];
 
-  const allCards = GOOGLE_REVIEWS.map(cardHtml).join('');
-  host.innerHTML = `
-    <div class="mp-marquee-track">
-      <div class="flex">${allCards}</div>
-      <div class="flex" aria-hidden="true">${allCards}</div>
-    </div>
-  `;
+async function renderCustomerStories() {
+  const host = document.getElementById('customer-stories-grid');
+  if (!host) return;
+  const lang = getLang();
+
+  let stories = [];
+  try {
+    stories = await fetchTestimonials({ includeDrafts: false });
+  } catch {
+    stories = [];
+  }
+
+  if (stories.length) {
+    host.innerHTML = stories
+      .map((s) => {
+        const embedUrl = getEmbedVideoUrl(s.videoUrl);
+        const directVideo = isDirectVideoUrl(s.videoUrl);
+        const showPhoto = s.consentPhoto && s.photoUrl;
+        const showName = s.consentName && s.customerName;
+        const showProject = s.consentProject && s.projectName;
+        const quote = (lang === 'ta' && s.quoteTa) ? s.quoteTa : (s.quoteEn || s.quoteTa || '');
+
+        let mediaHtml = `
+          <div class="aspect-video bg-navy-dark flex items-center justify-center text-gold/80 text-xs p-4 text-center">
+            ${lang === 'ta' ? 'வாடிக்கையாளர் கதை' : 'Customer Story'}
+          </div>`;
+
+        if (embedUrl) {
+          mediaHtml = `
+            <div class="aspect-video bg-navy-dark">
+              <iframe src="${embedUrl}" title="${showName ? s.customerName : 'Customer Video Testimonial'}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen class="w-full h-full border-0"></iframe>
+            </div>`;
+        } else if (directVideo) {
+          mediaHtml = `
+            <div class="aspect-video bg-navy-dark">
+              <video src="${s.videoUrl}" controls preload="metadata" class="w-full h-full object-cover"></video>
+            </div>`;
+        } else if (showPhoto) {
+          mediaHtml = `
+            <div class="aspect-video bg-navy-dark overflow-hidden">
+              <img src="${s.photoUrl}" alt="${showName ? s.customerName : 'Happy Customer'}" loading="lazy" class="w-full h-full object-cover" />
+            </div>`;
+        }
+
+        return `
+        <article class="bg-white rounded-2xl overflow-hidden border border-navy/10 shadow-xs flex flex-col">
+          ${mediaHtml}
+          <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+            ${quote ? `<p class="text-xs sm:text-sm text-navy/85 leading-relaxed">“${quote}”</p>` : ''}
+            <div class="flex items-center gap-3 pt-2 border-t border-navy/10">
+              ${
+                showPhoto && (embedUrl || directVideo)
+                  ? `<img src="${s.photoUrl}" alt="${showName ? s.customerName : 'Customer'}" class="w-9 h-9 rounded-full object-cover border border-gold/40 shrink-0" />`
+                  : ''
+              }
+              <div class="min-w-0">
+                ${showName ? `<p class="text-xs font-bold text-navy truncate">${s.customerName}</p>` : ''}
+                ${showProject ? `<p class="text-[11px] font-medium text-forest truncate">${s.projectName}</p>` : ''}
+                ${!showName && !showProject ? `<p class="text-[11px] text-navy/60">${lang === 'ta' ? 'சரிபார்க்கப்பட்ட வாடிக்கையாளர்' : 'Verified Customer'}</p>` : ''}
+              </div>
+            </div>
+          </div>
+        </article>`;
+      })
+      .join('');
+    return;
+  }
+
+  host.innerHTML = CUSTOMER_STORY_SLOTS.map(
+    (slot) => `
+    <article class="bg-white rounded-2xl overflow-hidden border border-navy/10 shadow-xs flex flex-col">
+      <div class="aspect-video bg-navy-dark/95 flex flex-col items-center justify-center text-center p-6 gap-2 relative">
+        <div class="w-12 h-12 rounded-full bg-gold/20 border border-gold/50 text-gold flex items-center justify-center" aria-hidden="true">
+          <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <span class="text-xs font-semibold text-ivory/90">${slot[lang].label}</span>
+        <span class="text-[10px] uppercase tracking-widest text-gold/80">${lang === 'ta' ? 'விரைவில் பதிவேற்றப்படும்' : 'Consent-Verified Slot'}</span>
+      </div>
+      <div class="p-4 flex-1 flex flex-col justify-between space-y-2">
+        <p class="text-xs text-navy/75 leading-relaxed">${slot[lang].caption}</p>
+        <p class="text-[11px] font-semibold text-forest">${lang === 'ta' ? 'வாடிக்கையாளர் பெயர் & திட்டம் அனுமதியுடன் சேர்க்கப்படும்' : 'Customer & project name added with consent'}</p>
+      </div>
+    </article>`
+  ).join('');
 }
 
 function renderServicesAndJourney() {
@@ -505,7 +541,8 @@ async function boot() {
   populateSearchCorridors();
   renderCorridorHub();
   renderHomeBlogs();
-  renderGoogleReviews();
+  renderPortfolioCategories();
+  renderCustomerStories();
   renderServicesAndJourney();
   mountHomeEnquiry();
   allProjects = await fetchProjects({ includeDrafts: false });
@@ -520,7 +557,8 @@ subscribeLanguage(() => {
   populateSearchCorridors();
   renderCorridorHub();
   renderHomeBlogs();
-  renderGoogleReviews();
+  renderPortfolioCategories();
+  renderCustomerStories();
   renderFeatured();
   renderServicesAndJourney();
   mountHomeEnquiry();
