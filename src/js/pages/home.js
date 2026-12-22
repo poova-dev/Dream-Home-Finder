@@ -2,6 +2,7 @@ import { initLayout } from '../components/layout.js';
 import { CORRIDORS } from '../data/corridors.js';
 import { fetchProjects, setDemoPreviewMode } from '../services/propertyService.js';
 import { fetchTestimonials, getEmbedVideoUrl, isDirectVideoUrl } from '../services/testimonialService.js';
+import { fetchBlogs } from '../services/blogService.js';
 import { DRAFT_PROPERTIES } from '../data/properties.js';
 import { renderPropertyCard, bindPropertyCardActions } from '../components/propertyCard.js';
 import { renderEnquiryForm, openEnquiryModal } from '../components/enquiryModal.js';
@@ -190,7 +191,7 @@ const HOME_BLOG_POSTS = [
   },
 ];
 
-function renderHomeBlogs() {
+async function renderHomeBlogs() {
   const grid = document.getElementById('home-blog-grid');
   if (!grid) return;
   const lang = getLang();
@@ -200,29 +201,36 @@ function renderHomeBlogs() {
   if (eyebrowEl) eyebrowEl.textContent = lang === 'ta' ? 'ஆலோசனை வழிகாட்டி & கட்டுரைகள்' : 'Advisory Guides & Stories';
   if (titleEl) titleEl.textContent = lang === 'ta' ? 'திருச்சி சொத்து & வழித்தடத் தகவல்கள்' : 'Trichy Property & Corridor Insights';
 
-  grid.innerHTML = HOME_BLOG_POSTS.slice(0, 3)
-    .map(
-      (post) => `
+  const posts = await fetchBlogs({ includeDrafts: false });
+  const visible = posts.slice(0, 3);
+
+  grid.innerHTML = visible
+    .map((post) => {
+      const title = (lang === 'ta' && post.titleTa) ? post.titleTa : (post.titleEn || post.title?.[lang] || '');
+      const category = (lang === 'ta' && post.categoryTa) ? post.categoryTa : (post.categoryEn || post.category?.[lang] || 'Guide');
+      const readTime = (lang === 'ta' && post.readTimeTa) ? post.readTimeTa : (post.readTimeEn || post.readTime?.[lang] || '');
+      const excerpt = (lang === 'ta' && post.excerptTa) ? post.excerptTa : (post.excerptEn || post.excerpt?.[lang] || '');
+      const img = post.image || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&fm=webp&q=80';
+      return `
       <article class="mp-spotlight mp-blog-card bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-xs hover:shadow-md transition-all hover:-translate-y-0.5 flex flex-col">
         <div class="aspect-[16/10] overflow-hidden bg-slate-100">
-          <img src="${post.image}" alt="${post.title[lang]}" loading="lazy" class="w-full h-full object-cover" />
+          <img src="${img}" alt="${title}" loading="lazy" class="w-full h-full object-cover" />
         </div>
         <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
           <div class="space-y-2">
             <div class="flex items-center justify-between text-[11px] font-semibold">
-              <span class="px-2.5 py-0.5 rounded-full bg-gold/15 text-navy border border-gold/40">${post.category[lang]}</span>
-              <span class="text-navy/60">${post.readTime[lang]}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-gold/15 text-navy border border-gold/40">${category}</span>
+              <span class="text-navy/60">${readTime}</span>
             </div>
-            <h3 class="font-display text-lg font-bold text-navy leading-snug">${post.title[lang]}</h3>
-            <p class="text-xs text-navy/75 leading-relaxed line-clamp-3">${post.excerpt[lang]}</p>
+            <h3 class="font-display text-lg font-bold text-navy leading-snug">${title}</h3>
+            <p class="text-xs text-navy/75 leading-relaxed line-clamp-3">${excerpt}</p>
           </div>
-          <a href="${post.href}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-forest hover:underline pt-1">
+          <a href="${post.href || '/blog.html'}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-forest hover:underline pt-1">
             ${lang === 'ta' ? 'மேலும் படிக்க' : 'Read Guide'} →
           </a>
         </div>
-      </article>
-    `
-    )
+      </article>`;
+    })
     .join('');
 
   attachSpotlight(grid, '.mp-spotlight');

@@ -33,8 +33,13 @@ import {
   removeTestimonial,
   uploadTestimonialFile,
 } from '../services/testimonialService.js';
+import {
+  fetchBlogs,
+  saveBlog,
+  removeBlog,
+} from '../services/blogService.js';
 
-initLayout('admin');
+// No public site header/footer inside the Zoho CRM–style admin workspace
 
 const envBanner = document.getElementById('admin-env-banner');
 const loginSection = document.getElementById('admin-login-section');
@@ -45,7 +50,45 @@ let currentRole = isFirebaseConfigured ? null : 'demo-admin';
 let currentUid = '';
 let cachedLeads = [];
 let cachedProjects = [];
+let cachedBlogs = [];
 let leadFilter = 'all';
+
+const TAB_META = {
+  overview: { title: 'Overview', subtitle: 'Live summary of leads, projects, stories & content' },
+  leads: { title: 'Leads & Pipeline', subtitle: 'Manage buyer enquiries, brochure requests & follow-ups' },
+  visits: { title: 'Site Visits', subtitle: 'Schedule and track customer site visit appointments' },
+  partnerships: { title: 'Land Partnerships', subtitle: 'Review incoming landowner & developer collaboration leads' },
+  projects: { title: 'Projects CRUD', subtitle: 'Add, edit, publish, or archive property listings' },
+  resale: { title: 'House & Resale', subtitle: 'Manage independent home and resale property listings' },
+  farmlands: { title: 'Farm Lands', subtitle: 'Manage agricultural and managed farm-land listings' },
+  blogs: { title: 'Blogs & Guides', subtitle: 'Create, edit, and publish bilingual advisory guides' },
+  testimonials: { title: 'Customer Stories', subtitle: 'Real Dreams. Real Families. Real Happiness. — Consent-verified video gallery' },
+  media: { title: 'Media Upload', subtitle: 'Upload EXIF-stripped project images securely' },
+  staff: { title: 'Staff Roles', subtitle: 'Manage authorized Admin and Property Advisor access' },
+};
+
+function switchTab(target) {
+  const meta = TAB_META[target] || TAB_META.overview;
+  const titleEl = document.getElementById('crm-active-title');
+  const subEl = document.getElementById('crm-active-subtitle');
+  if (titleEl) titleEl.textContent = meta.title;
+  if (subEl) subEl.textContent = meta.subtitle;
+
+  document.querySelectorAll('[data-admin-tab]').forEach((b) => {
+    const active = b.getAttribute('data-admin-tab') === target;
+    b.className = active
+      ? 'crm-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left font-medium transition-colors cursor-pointer bg-white/10 text-gold border-l-2 border-gold'
+      : 'crm-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left font-medium transition-colors cursor-pointer text-ivory/80 hover:bg-white/5 hover:text-ivory border-l-2 border-transparent';
+  });
+
+  Object.keys(TAB_META).forEach((t) => {
+    document.getElementById(`tab-${t}`)?.classList.toggle('hidden', t !== target);
+  });
+
+  // Close mobile sidebar drawer on navigation
+  document.getElementById('crm-sidebar')?.classList.add('-translate-x-full');
+  document.getElementById('sidebar-backdrop')?.classList.add('hidden');
+}
 
 function populateCorridorSelect() {
   const sel = document.getElementById('crud-corridor');
@@ -67,19 +110,19 @@ function renderOverview() {
   const counts = {
     total: cachedProjects.length,
     published: cachedProjects.filter((p) => p.status === 'published').length,
-    draft: cachedProjects.filter((p) => p.status === 'draft').length,
-    soldOut: cachedProjects.filter((p) => p.status === 'sold_out' || p.status === 'archived').length,
     leads: cachedLeads.length,
-    pendingBrochures: cachedLeads.filter((l) => l.type === 'brochure' && !l.brochureAuthorized).length,
+    partnerships: cachedLeads.filter((l) => l.type === 'landowner').length,
+    blogs: cachedBlogs.length,
+    stories: cachedStories.length,
   };
 
   const cards = [
     { label: 'Total Projects', val: counts.total },
     { label: 'Published', val: counts.published },
-    { label: 'Drafts', val: counts.draft },
-    { label: 'Sold / Archived', val: counts.soldOut },
     { label: 'Total Leads', val: counts.leads },
-    { label: 'Pending Brochures', val: counts.pendingBrochures },
+    { label: 'Land Partnerships', val: counts.partnerships },
+    { label: 'Blog Posts', val: counts.blogs },
+    { label: 'Customer Stories', val: counts.stories },
   ];
 
   host.innerHTML = cards
@@ -97,6 +140,31 @@ async function loadLeads() {
   cachedLeads = await fetchLeads();
   renderOverview();
   renderLeadsList();
+  renderPartnershipsList();
+}
+
+function renderPartnershipsList() {
+  const host = document.getElementById('partnerships-list-host');
+  if (!host) return;
+  const list = cachedLeads.filter((l) => l.type === 'landowner');
+  if (!list.length) {
+    host.innerHTML = `<div class="p-6 bg-white rounded-xl border border-navy/10 text-xs text-navy/70">No landowner partnership enquiries yet. Submissions from partnership.html and the homepage appear here.</div>`;
+    return;
+  }
+  host.innerHTML = list
+    .map(
+      (lead) => `
+    <div class="bg-white rounded-xl p-4 border border-navy/10 shadow-xs space-y-1.5 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <strong class="text-navy text-sm">${lead.fullName}</strong>
+        <span class="px-2 py-0.5 rounded bg-gold/20 text-navy font-semibold uppercase">${lead.status || 'new'}</span>
+      </div>
+      <p class="text-navy/80">${lead.phone} ${lead.email ? `• ${lead.email}` : ''}</p>
+      <p class="text-navy/65">${lead.landLocation || lead.preferredCorridor || ''} ${lead.landExtent ? `• ${lead.landExtent}` : ''} ${lead.landType ? `• ${lead.landType}` : ''}</p>
+      ${lead.message ? `<p class="italic text-navy/75">“${lead.message}”</p>` : ''}
+    </div>`
+    )
+    .join('');
 }
 
 function renderLeadsList() {
@@ -352,19 +420,50 @@ async function loadStaffDirectory() {
 
 function setupTabs() {
   document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.getAttribute('data-admin-tab');
-      document.querySelectorAll('[data-admin-tab]').forEach((b) => {
-        const active = b.getAttribute('data-admin-tab') === target;
-        b.className = active
-          ? 'px-4 py-2 rounded-lg text-xs font-semibold bg-navy text-ivory cursor-pointer'
-          : 'px-4 py-2 rounded-lg text-xs font-semibold bg-white text-navy border border-navy/20 cursor-pointer';
-      });
-      ['leads', 'visits', 'projects', 'media', 'testimonials', 'staff'].forEach((t) => {
-        document.getElementById(`tab-${t}`)?.classList.toggle('hidden', t !== target);
-      });
-    });
+    btn.addEventListener('click', () => switchTab(btn.getAttribute('data-admin-tab')));
   });
+
+  document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.getAttribute('data-jump-tab')));
+  });
+
+  document.getElementById('quick-add-project-btn')?.addEventListener('click', () => {
+    document.getElementById('project-crud-form')?.reset();
+    switchTab('projects');
+  });
+
+  document.getElementById('quick-add-blog-btn')?.addEventListener('click', () => {
+    document.getElementById('blog-crud-form')?.reset();
+    const idEl = document.getElementById('blog-id');
+    if (idEl) idEl.value = '';
+    switchTab('blogs');
+  });
+
+  document.getElementById('add-resale-btn')?.addEventListener('click', () => {
+    document.getElementById('project-crud-form')?.reset();
+    const typeSel = document.getElementById('crud-type');
+    if (typeSel) typeSel.value = 'resale-home';
+    switchTab('projects');
+  });
+
+  document.getElementById('add-farmland-btn')?.addEventListener('click', () => {
+    document.getElementById('project-crud-form')?.reset();
+    const typeSel = document.getElementById('crud-type');
+    if (typeSel) typeSel.value = 'farm-land';
+    switchTab('projects');
+  });
+
+  document.getElementById('sidebar-open-btn')?.addEventListener('click', () => {
+    document.getElementById('crm-sidebar')?.classList.remove('-translate-x-full');
+    document.getElementById('sidebar-backdrop')?.classList.remove('hidden');
+  });
+
+  const closeSidebar = () => {
+    document.getElementById('crm-sidebar')?.classList.add('-translate-x-full');
+    document.getElementById('sidebar-backdrop')?.classList.add('hidden');
+  };
+  document.getElementById('sidebar-close-btn')?.addEventListener('click', closeSidebar);
+  document.getElementById('sidebar-backdrop')?.addEventListener('click', closeSidebar);
 
   document.querySelectorAll('[data-lead-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -570,6 +669,153 @@ document.getElementById('media-upload-btn')?.addEventListener('click', async () 
   }
 });
 
+function renderFilteredCategoryLists() {
+  const renderBucket = (hostId, targetType, emptyMsg) => {
+    const host = document.getElementById(hostId);
+    if (!host) return;
+    const matches = cachedProjects.filter((p) => p.propertyType === targetType);
+    if (!matches.length) {
+      host.innerHTML = `<div class="p-6 bg-white rounded-xl border border-navy/10 text-xs text-navy/70">${emptyMsg}</div>`;
+      return;
+    }
+    host.innerHTML = matches
+      .map(
+        (p) => `
+      <div class="bg-white rounded-xl p-4 border border-navy/10 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-mono font-bold text-navy">${p.refId}</span>
+            <span class="px-2 py-0.5 rounded bg-ivory border border-navy/15 uppercase text-[10px] font-semibold">${p.status}</span>
+          </div>
+          <p class="font-semibold text-navy mt-0.5">${p.title?.en || p.refId}</p>
+          <p class="text-navy/65">${p.generalLocation?.en || ''}</p>
+        </div>
+        <button type="button" data-open-project-edit="${p.refId}" class="px-3 py-1.5 rounded-lg border border-navy/20 hover:bg-ivory font-semibold cursor-pointer">Edit in CRUD</button>
+      </div>`
+      )
+      .join('');
+    host.querySelectorAll('[data-open-project-edit]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const refId = btn.getAttribute('data-open-project-edit');
+        const p = cachedProjects.find((x) => x.refId === refId);
+        if (!p) return;
+        document.getElementById('crud-refid').value = p.refId;
+        document.getElementById('crud-status').value = p.status || 'draft';
+        document.getElementById('crud-corridor').value = p.corridorId || '';
+        document.getElementById('crud-type').value = p.propertyType || targetType;
+        document.getElementById('crud-title-en').value = p.title?.en || '';
+        document.getElementById('crud-title-ta').value = p.title?.ta || '';
+        document.getElementById('crud-loc-en').value = p.generalLocation?.en || '';
+        document.getElementById('crud-images').value = (p.images || []).join(', ');
+        renderGalleryPreview();
+        switchTab('projects');
+      });
+    });
+  };
+  renderBucket('admin-resale-list', 'resale-home', 'No House & Resale listings yet. Click "+ Add House / Resale" above to create one.');
+  renderBucket('admin-farmlands-list', 'farm-land', 'No Farm Land listings yet. Click "+ Add Farm Land" above to create one.');
+}
+
+async function loadBlogsAdmin() {
+  const host = document.getElementById('admin-blogs-list');
+  if (!host) return;
+  cachedBlogs = await fetchBlogs({ includeDrafts: true });
+  renderOverview();
+
+  if (!cachedBlogs.length) {
+    host.innerHTML = `<div class="p-6 bg-white rounded-xl border border-navy/10 text-xs text-navy/70">No blog posts yet. Use the form on the left to create your first advisory guide.</div>`;
+    return;
+  }
+
+  host.innerHTML = cachedBlogs
+    .map(
+      (b) => `
+    <div class="bg-white rounded-xl p-4 border border-navy/10 shadow-xs space-y-2 text-xs">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div class="space-y-0.5 max-w-xl">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-gold/20 text-navy font-semibold text-[10px]">${b.categoryEn || 'Guide'}</span>
+            <span class="px-2 py-0.5 rounded font-semibold uppercase text-[10px] ${
+              b.status === 'published' ? 'bg-forest text-ivory' : 'bg-amber-100 text-amber-900'
+            }">${b.status}</span>
+            <span class="text-navy/55 text-[10px]">${b.readTimeEn || ''}</span>
+          </div>
+          <p class="font-bold text-navy text-sm">${b.titleEn || ''}</p>
+          <p class="text-navy/75">${b.excerptEn || ''}</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" data-blog-edit="${b.id}" class="px-2.5 py-1 rounded border border-navy/20 hover:bg-ivory cursor-pointer">Edit</button>
+          <button type="button" data-blog-del="${b.id}" class="px-2.5 py-1 rounded border border-red-200 text-red-700 hover:bg-red-50 cursor-pointer">Delete</button>
+        </div>
+      </div>
+    </div>`
+    )
+    .join('');
+
+  host.querySelectorAll('[data-blog-edit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const post = cachedBlogs.find((x) => x.id === btn.getAttribute('data-blog-edit'));
+      if (!post) return;
+      document.getElementById('blog-id').value = post.id;
+      document.getElementById('blog-title-en').value = post.titleEn || '';
+      document.getElementById('blog-title-ta').value = post.titleTa || '';
+      document.getElementById('blog-cat-en').value = post.categoryEn || '';
+      document.getElementById('blog-read-en').value = post.readTimeEn || '';
+      document.getElementById('blog-image').value = post.image || '';
+      document.getElementById('blog-href').value = post.href || '';
+      document.getElementById('blog-excerpt-en').value = post.excerptEn || '';
+      document.getElementById('blog-excerpt-ta').value = post.excerptTa || '';
+      document.getElementById('blog-status').value = post.status || 'published';
+    });
+  });
+
+  host.querySelectorAll('[data-blog-del]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!confirm('Delete this blog post?')) return;
+      await removeBlog(btn.getAttribute('data-blog-del'));
+      loadBlogsAdmin();
+    });
+  });
+}
+
+document.getElementById('blog-reset-btn')?.addEventListener('click', () => {
+  document.getElementById('blog-crud-form')?.reset();
+  const idEl = document.getElementById('blog-id');
+  if (idEl) idEl.value = '';
+});
+
+document.getElementById('blog-crud-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const feedback = document.getElementById('blog-feedback');
+  feedback.classList.remove('hidden');
+  const existingId = document.getElementById('blog-id').value.trim() || null;
+
+  try {
+    const saved = await saveBlog(
+      {
+        titleEn: document.getElementById('blog-title-en').value,
+        titleTa: document.getElementById('blog-title-ta').value,
+        categoryEn: document.getElementById('blog-cat-en').value,
+        readTimeEn: document.getElementById('blog-read-en').value,
+        image: document.getElementById('blog-image').value,
+        href: document.getElementById('blog-href').value,
+        excerptEn: document.getElementById('blog-excerpt-en').value,
+        excerptTa: document.getElementById('blog-excerpt-ta').value,
+        status: document.getElementById('blog-status').value,
+      },
+      existingId
+    );
+    feedback.textContent = `Saved blog post (${saved.status}).`;
+    feedback.className = 'p-2.5 rounded-lg bg-emerald-50 text-emerald-900';
+    e.target.reset();
+    document.getElementById('blog-id').value = '';
+    loadBlogsAdmin();
+  } catch (err) {
+    feedback.textContent = err.message;
+    feedback.className = 'p-2.5 rounded-lg bg-red-50 text-red-800';
+  }
+});
+
 let cachedStories = [];
 
 async function loadStoriesAdmin() {
@@ -756,7 +1002,8 @@ function initAuth() {
     workspace.classList.remove('hidden');
     loadLeads();
     loadVisits();
-    loadProjectsAdmin();
+    loadProjectsAdmin().then(renderFilteredCategoryLists);
+    loadBlogsAdmin();
     loadStoriesAdmin();
     return;
   }
@@ -803,7 +1050,8 @@ function initAuth() {
 
     loadLeads();
     loadVisits();
-    loadProjectsAdmin();
+    loadProjectsAdmin().then(renderFilteredCategoryLists);
+    loadBlogsAdmin();
     loadStoriesAdmin();
     loadStaffDirectory();
   });

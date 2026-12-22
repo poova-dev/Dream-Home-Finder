@@ -3,362 +3,595 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Dashboard | Dream Home Finder</title>
+  <title>Admin CRM Dashboard | Dream Home Finder</title>
   <meta name="robots" content="noindex,nofollow" />
   <link rel="icon" type="image/png" href="/assets/images/logo-sm.png" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/src/styles/main.css" />
 </head>
-<body class="bg-ivory text-navy antialiased">
-  <div id="site-header"></div>
+<body class="bg-[#F3F4F6] text-navy antialiased">
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-    <div class="flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 class="font-display text-3xl font-bold text-navy">Admin &amp; Advisory Dashboard</h1>
-        <p class="text-xs text-navy/70">Role-based management for Projects, Leads, Site Visits, Private Brochures &amp; Staff</p>
+  <!-- Sign In View (Shown when signed out) -->
+  <div id="admin-login-section" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-navy-dark via-navy to-[#133256]">
+    <div class="w-full max-w-md bg-white rounded-2xl p-8 border border-gold/30 shadow-2xl space-y-6">
+      <div class="flex flex-col items-center text-center space-y-2">
+        <img src="/assets/images/logo-sm.png" alt="Dream Home Finder" class="h-14 w-auto object-contain" />
+        <h1 class="font-display text-2xl font-bold text-navy">Dream Home Finder CRM</h1>
+        <p class="text-xs text-navy/65">Authorized Staff Sign In • Zoho CRM Style Workspace</p>
       </div>
-      <div id="admin-auth-bar" class="flex items-center gap-3"></div>
-    </div>
-
-    <div id="admin-env-banner" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950"></div>
-
-    <!-- Sign In View -->
-    <section id="admin-login-section" class="max-w-md mx-auto bg-white rounded-xl p-8 border border-navy/10 shadow-sm space-y-5">
-      <h2 class="font-display text-2xl font-bold text-navy">Authorized Sign In</h2>
       <form id="admin-login-form" class="space-y-4">
         <div>
           <label for="admin-email" class="block text-xs font-semibold text-navy mb-1">Staff Email</label>
-          <input id="admin-email" type="email" name="email" required autocomplete="email" class="w-full px-3.5 py-2.5 rounded-lg border border-navy/20 text-sm" />
+          <input id="admin-email" type="email" name="email" required autocomplete="email" class="w-full px-3.5 py-2.5 rounded-lg border border-navy/20 text-sm focus:border-gold focus:outline-none" />
         </div>
         <div>
           <label for="admin-password" class="block text-xs font-semibold text-navy mb-1">Password</label>
-          <input id="admin-password" type="password" name="password" required autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-lg border border-navy/20 text-sm" />
+          <input id="admin-password" type="password" name="password" required autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-lg border border-navy/20 text-sm focus:border-gold focus:outline-none" />
         </div>
         <div id="admin-login-error" class="hidden p-3 rounded-lg bg-red-50 text-red-800 text-xs" role="alert"></div>
-        <button type="submit" class="w-full py-3 rounded-lg bg-navy text-ivory font-semibold text-sm hover:bg-navy-light cursor-pointer">
-          Sign In to Dashboard
+        <button type="submit" class="w-full py-3 rounded-lg bg-navy text-ivory font-semibold text-sm hover:bg-navy-light transition-colors cursor-pointer">
+          Sign In to CRM
         </button>
       </form>
-    </section>
+      <a href="/index.html" class="block text-center text-xs text-navy/60 hover:text-navy underline">← Back to Live Website</a>
+    </div>
+  </div>
 
-    <!-- Dashboard Workspace -->
-    <section id="admin-workspace" class="hidden space-y-8">
-      <!-- Overview Metrics -->
-      <div id="admin-overview-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+  <!-- Zoho CRM–Style Workspace -->
+  <div id="admin-workspace" class="hidden min-h-screen flex">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-black/50 z-40 lg:hidden"></div>
 
-      <!-- Navigation Tabs -->
-      <div class="flex flex-wrap gap-2 border-b border-navy/10 pb-3">
-        <button type="button" data-admin-tab="leads" class="px-4 py-2 rounded-lg text-xs font-semibold bg-navy text-ivory cursor-pointer">Leads &amp; Pipeline</button>
-        <button type="button" data-admin-tab="visits" class="px-4 py-2 rounded-lg text-xs font-semibold bg-white text-navy border border-navy/20 cursor-pointer">Site Visits</button>
-        <button type="button" data-admin-tab="projects" class="px-4 py-2 rounded-lg text-xs font-semibold bg-white text-navy border border-navy/20 cursor-pointer">Projects CRUD</button>
-        <button type="button" data-admin-tab="media" class="px-4 py-2 rounded-lg text-xs font-semibold bg-white text-navy border border-navy/20 cursor-pointer">Media Upload</button>
-        <button type="button" data-admin-tab="testimonials" class="px-4 py-2 rounded-lg text-xs font-semibold bg-white text-navy border border-navy/20 cursor-pointer">Customer Stories</button>
-        <button type="button" data-admin-tab="staff" id="tab-btn-staff" class="hidden px-4 py-2 rounded-lg text-xs font-semibold bg-white text-navy border border-navy/20 cursor-pointer">Staff Roles (Admin)</button>
+    <!-- Left Navigation Sidebar -->
+    <aside id="crm-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-navy-dark text-ivory flex flex-col border-r border-white/10 transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
+      <!-- Brand Header -->
+      <div class="h-16 px-4 flex items-center justify-between border-b border-white/10 shrink-0">
+        <a href="/admin.html" class="flex items-center gap-2.5 min-w-0">
+          <img src="/assets/images/logo-sm.png" alt="DHF" class="h-9 w-auto object-contain shrink-0" />
+          <div class="leading-tight min-w-0">
+            <span class="block font-display text-sm font-bold text-ivory truncate">DHF CRM</span>
+            <span class="block text-[10px] text-gold/80 tracking-wider uppercase truncate">Zoho CRM Style</span>
+          </div>
+        </a>
+        <button id="sidebar-close-btn" type="button" aria-label="Close Sidebar" class="lg:hidden p-1.5 rounded-lg text-ivory/70 hover:text-ivory hover:bg-white/10 cursor-pointer">✕</button>
       </div>
 
-      <!-- Tab: Leads & Pipeline -->
-      <div id="tab-leads" class="space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" data-lead-filter="all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy text-ivory cursor-pointer">All Enquiries</button>
-            <button type="button" data-lead-filter="buyer" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-navy border border-navy/20 cursor-pointer">Buyers</button>
-            <button type="button" data-lead-filter="landowner" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-navy border border-navy/20 cursor-pointer">Land Owners</button>
-            <button type="button" data-lead-filter="brochure" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-navy border border-navy/20 cursor-pointer">Brochure Requests</button>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="export-leads-csv-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-forest text-ivory text-xs font-semibold hover:bg-forest-light cursor-pointer">Export CSV</button>
-            <button id="refresh-leads-btn" type="button" class="px-3.5 py-1.5 rounded-lg border border-navy/20 text-xs font-semibold hover:bg-white cursor-pointer">Refresh</button>
-          </div>
+      <!-- Navigation Groups -->
+      <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-5 text-xs" aria-label="CRM Navigation">
+        <div class="space-y-1">
+          <p class="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-ivory/45">Home</p>
+          <button type="button" data-admin-tab="overview" class="crm-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left font-medium transition-colors cursor-pointer bg-white/10 text-gold border-l-2 border-gold">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Overview</span>
+          </button>
         </div>
-        <div id="leads-table-host" class="space-y-3"></div>
-      </div>
 
-      <!-- Tab: Site Visits -->
-      <div id="tab-visits" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div class="lg:col-span-4 bg-white rounded-xl p-6 border border-navy/10 space-y-4 h-fit">
-          <h2 class="font-display text-xl font-bold text-navy">Schedule Site Visit</h2>
-          <form id="visit-schedule-form" class="space-y-3 text-xs">
-            <div>
-              <label for="visit-cust" class="block font-semibold mb-1">Customer Name *</label>
-              <input id="visit-cust" type="text" name="customerName" required class="w-full px-3 py-2 rounded-lg border border-navy/20" />
-            </div>
-            <div>
-              <label for="visit-phone" class="block font-semibold mb-1">Phone *</label>
-              <input id="visit-phone" type="tel" name="phone" required class="w-full px-3 py-2 rounded-lg border border-navy/20" />
-            </div>
-            <div>
-              <label for="visit-ref" class="block font-semibold mb-1">Project Reference</label>
-              <input id="visit-ref" type="text" name="projectRef" placeholder="DHF-CHN-001" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
-            </div>
-            <div>
-              <label for="visit-date" class="block font-semibold mb-1">Visit Date *</label>
-              <input id="visit-date" type="date" name="visitDate" required class="w-full px-3 py-2 rounded-lg border border-navy/20" />
-            </div>
-            <div>
-              <label for="visit-advisor" class="block font-semibold mb-1">Assigned Advisor</label>
-              <input id="visit-advisor" type="text" name="assignedAdvisor" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
-            </div>
-            <button type="submit" class="w-full py-2.5 rounded-lg bg-navy text-ivory font-semibold cursor-pointer">Save Site Visit</button>
-          </form>
+        <div class="space-y-1">
+          <p class="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-ivory/45">CRM</p>
+          <button type="button" data-admin-tab="leads" class="crm-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left font-medium transition-colors cursor-pointer text-ivory/80 hover:bg-white/5 hover:text-ivory border-l-2 border-transparent">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Leads &amp; Pipeline</span>
+          </button>
+          <button type="button" data-admin-tab="visits" class="crm-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left font-medium transition-colors cursor-pointer text-ivory/80 hover:bg-white/5 hover:text-ivory border-l-2 border-transparent">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Site Visits</span>
+          </button>
+          <button type="button" data-admin-tab="partnerships" class="crm-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left font-medium transition-colors cursor-pointer text-ivory/80 hover:bg-white/5 hover:text-ivory border-l-2 border-transparent">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+            <span>Land Partnerships</span>
+          </button>
         </div>
-        <div class="lg:col-span-8 space-y-3">
-          <h2 class="font-display text-xl font-bold text-navy">Scheduled Site Visits</h2>
-          <div id="visits-list-host" class="space-y-3"></div>
-        </div>
-      </div>
 
-      <!-- Tab: Projects CRUD -->
-      <div id="tab-projects" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div class="lg:col-span-5 bg-white rounded-xl p-6 border border-navy/10 space-y-4 h-fit">
-          <div class="flex items-center justify-between">
-            <h2 class="font-display text-xl font-bold text-navy">Add / Edit Project</h2>
-            <button id="crud-reset-btn" type="button" class="text-xs text-navy/60 hover:text-navy underline cursor-pointer">Clear Form</button>
+        <div class="space-y-1">
+          <p class="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-ivory/45">Listings &amp; Projects</p>
+          <button type="button" data-admin-tab="projects" class="crm-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left font-medium transition-colors cursor-pointer text-ivory/80 hover:bg-white/5 hover:text-ivory border-l-2 border-transparent">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Projects CRUD</span>
+          </button>
+          <button type="button" data-admin-tab="resale" class="crm-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left font-medium transition-colors cursor-pointer text-ivory/80 hover:bg-white/5 hover:text-ivory border-l-2 border-transparent">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>House &amp; Resale</span>
+          </button>
+          <button type="button" data-admin-tab="farmlands" class="crm-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left font-medium transition-colors cursor-pointer text-ivory/80 hover:bg-white/5 hover:text-ivory border-l-2 border-transparent">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Farm Lands</span>
+          </button>
+        </div>
+
+        <div class="space-y-1">
+          <p class="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-ivory/45">Content &amp; Media</p>
+          <button type="button" data-admin-tab="blogs" class="crm-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left font-medium transition-colors cursor-pointer text-ivory/80 hover:bg-white/5 hover:text-ivory border-l-2 border-transparent">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Blogs &amp; Guides</span>
+          </button>
+          <button type="button" data-admin-tab="testimonials" class="crm-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left font-medium transition-colors cursor-pointer text-ivory/80 hover:bg-white/5 hover:text-ivory border-l-2 border-transparent">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            <span>Customer Stories</span>
+          </button>
+          <button type="button" data-admin-tab="media" class="crm-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left font-medium transition-colors cursor-pointer text-ivory/80 hover:bg-white/5 hover:text-ivory border-l-2 border-transparent">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Media Upload</span>
+          </button>
+        </div>
+
+        <div class="space-y-1">
+          <p class="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-ivory/45">Administration</p>
+          <button type="button" data-admin-tab="staff" id="tab-btn-staff" class="hidden crm-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left font-medium transition-colors cursor-pointer text-ivory/80 hover:bg-white/5 hover:text-ivory border-l-2 border-transparent">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Staff Roles</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="p-3 border-t border-white/10 space-y-2 shrink-0 text-xs">
+        <a href="/index.html" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-ivory/85 transition-colors">
+          ← View Live Website
+        </a>
+        <p class="text-[10px] text-center text-ivory/40">Dream Home Finder • Zoho CRM Style</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Command Bar -->
+      <header class="sticky top-0 z-30 h-16 bg-white border-b border-navy/10 px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="sidebar-open-btn" type="button" aria-label="Open Sidebar" class="lg:hidden p-2 rounded-lg border border-navy/15 text-navy hover:bg-ivory cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="min-w-0">
+            <h1 id="crm-active-title" class="font-display text-lg sm:text-xl font-bold text-navy truncate">Overview</h1>
+            <p id="crm-active-subtitle" class="text-[11px] text-navy/60 hidden sm:block truncate">Live summary of leads, projects, stories &amp; content</p>
           </div>
-          <form id="project-crud-form" class="space-y-3 text-xs">
-            <div class="grid grid-cols-2 gap-3">
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <button id="quick-add-project-btn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-navy text-ivory text-xs font-semibold hover:bg-navy-light cursor-pointer">
+            + Add Project
+          </button>
+          <button id="quick-add-blog-btn" type="button" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gold text-navy text-xs font-semibold hover:bg-gold-light cursor-pointer">
+            + New Blog
+          </button>
+          <div id="admin-auth-bar" class="flex items-center gap-2"></div>
+        </div>
+      </header>
+
+      <!-- Main Workspace Scroll Area -->
+      <main class="flex-1 p-4 sm:p-6 space-y-6 max-w-[1440px] w-full mx-auto">
+        <div id="admin-env-banner" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950"></div>
+
+        <!-- Tab: Overview -->
+        <div id="tab-overview" class="space-y-6">
+          <div id="admin-overview-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="bg-white rounded-xl p-5 border border-navy/10 shadow-xs space-y-3">
+              <h2 class="font-display text-lg font-bold text-navy">CRM Pipeline Shortcuts</h2>
+              <div class="grid grid-cols-1 gap-2 text-xs">
+                <button type="button" data-jump-tab="leads" class="p-3 rounded-lg bg-ivory hover:bg-gold/15 border border-navy/10 text-left font-semibold text-navy cursor-pointer flex justify-between"><span>Manage Leads &amp; Pipeline</span><span>→</span></button>
+                <button type="button" data-jump-tab="visits" class="p-3 rounded-lg bg-ivory hover:bg-gold/15 border border-navy/10 text-left font-semibold text-navy cursor-pointer flex justify-between"><span>Schedule Site Visits</span><span>→</span></button>
+                <button type="button" data-jump-tab="partnerships" class="p-3 rounded-lg bg-ivory hover:bg-gold/15 border border-navy/10 text-left font-semibold text-navy cursor-pointer flex justify-between"><span>Land Owner Partnerships</span><span>→</span></button>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl p-5 border border-navy/10 shadow-xs space-y-3">
+              <h2 class="font-display text-lg font-bold text-navy">Listings Management</h2>
+              <div class="grid grid-cols-1 gap-2 text-xs">
+                <button type="button" data-jump-tab="projects" class="p-3 rounded-lg bg-ivory hover:bg-gold/15 border border-navy/10 text-left font-semibold text-navy cursor-pointer flex justify-between"><span>All Projects CRUD</span><span>→</span></button>
+                <button type="button" data-jump-tab="resale" class="p-3 rounded-lg bg-ivory hover:bg-gold/15 border border-navy/10 text-left font-semibold text-navy cursor-pointer flex justify-between"><span>House &amp; Resale Listings</span><span>→</span></button>
+                <button type="button" data-jump-tab="farmlands" class="p-3 rounded-lg bg-ivory hover:bg-gold/15 border border-navy/10 text-left font-semibold text-navy cursor-pointer flex justify-between"><span>Farm Land Listings</span><span>→</span></button>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl p-5 border border-navy/10 shadow-xs space-y-3">
+              <h2 class="font-display text-lg font-bold text-navy">Website Content</h2>
+              <div class="grid grid-cols-1 gap-2 text-xs">
+                <button type="button" data-jump-tab="blogs" class="p-3 rounded-lg bg-ivory hover:bg-gold/15 border border-navy/10 text-left font-semibold text-navy cursor-pointer flex justify-between"><span>Create &amp; Edit Blogs</span><span>→</span></button>
+                <button type="button" data-jump-tab="testimonials" class="p-3 rounded-lg bg-ivory hover:bg-gold/15 border border-navy/10 text-left font-semibold text-navy cursor-pointer flex justify-between"><span>Customer Stories (Real Dreams)</span><span>→</span></button>
+                <button type="button" data-jump-tab="media" class="p-3 rounded-lg bg-ivory hover:bg-gold/15 border border-navy/10 text-left font-semibold text-navy cursor-pointer flex justify-between"><span>Media Library Upload</span><span>→</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Leads & Pipeline -->
+        <div id="tab-leads" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-lead-filter="all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy text-ivory cursor-pointer">All Enquiries</button>
+              <button type="button" data-lead-filter="buyer" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-navy border border-navy/20 cursor-pointer">Buyers</button>
+              <button type="button" data-lead-filter="landowner" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-navy border border-navy/20 cursor-pointer">Land Owners</button>
+              <button type="button" data-lead-filter="brochure" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-navy border border-navy/20 cursor-pointer">Brochure Requests</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="export-leads-csv-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-forest text-ivory text-xs font-semibold hover:bg-forest-light cursor-pointer">Export CSV</button>
+              <button id="refresh-leads-btn" type="button" class="px-3.5 py-1.5 rounded-lg border border-navy/20 bg-white text-xs font-semibold hover:bg-ivory cursor-pointer">Refresh</button>
+            </div>
+          </div>
+          <div id="leads-table-host" class="space-y-3"></div>
+        </div>
+
+        <!-- Tab: Site Visits -->
+        <div id="tab-visits" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-4 bg-white rounded-xl p-6 border border-navy/10 space-y-4 h-fit shadow-xs">
+            <h2 class="font-display text-xl font-bold text-navy">Schedule Site Visit</h2>
+            <form id="visit-schedule-form" class="space-y-3 text-xs">
               <div>
-                <label for="crud-refid" class="block font-semibold mb-1">Reference ID *</label>
-                <input id="crud-refid" type="text" name="refId" required placeholder="DHF-CHN-008" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+                <label for="visit-cust" class="block font-semibold mb-1">Customer Name *</label>
+                <input id="visit-cust" type="text" name="customerName" required class="w-full px-3 py-2 rounded-lg border border-navy/20" />
               </div>
               <div>
-                <label for="crud-status" class="block font-semibold mb-1">Lifecycle Status</label>
-                <select id="crud-status" name="status" class="w-full px-3 py-2 rounded-lg border border-navy/20">
-                  <option value="draft">Draft</option>
-                  <option value="published">Published</option>
-                  <option value="sold_out">Sold Out</option>
-                  <option value="archived">Archived</option>
+                <label for="visit-phone" class="block font-semibold mb-1">Phone *</label>
+                <input id="visit-phone" type="tel" name="phone" required class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+              </div>
+              <div>
+                <label for="visit-ref" class="block font-semibold mb-1">Project Reference</label>
+                <input id="visit-ref" type="text" name="projectRef" placeholder="DHF-CHN-001" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+              </div>
+              <div>
+                <label for="visit-date" class="block font-semibold mb-1">Visit Date *</label>
+                <input id="visit-date" type="date" name="visitDate" required class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+              </div>
+              <div>
+                <label for="visit-advisor" class="block font-semibold mb-1">Assigned Advisor</label>
+                <input id="visit-advisor" type="text" name="assignedAdvisor" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-lg bg-navy text-ivory font-semibold cursor-pointer">Save Site Visit</button>
+            </form>
+          </div>
+          <div class="lg:col-span-8 space-y-3">
+            <h2 class="font-display text-xl font-bold text-navy">Scheduled Site Visits</h2>
+            <div id="visits-list-host" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Tab: Land Partnerships -->
+        <div id="tab-partnerships" class="hidden space-y-4">
+          <div class="bg-white rounded-xl p-5 border border-navy/10 shadow-xs flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-xl font-bold text-navy">Land Owner Partnerships</h2>
+              <p class="text-xs text-navy/65">Incoming landowner &amp; developer collaboration enquiries from partnership.html and homepage.</p>
+            </div>
+            <a href="/partnership.html" target="_blank" class="px-4 py-2 rounded-lg border border-navy/20 bg-ivory text-xs font-semibold text-navy hover:border-gold">Open Client Page →</a>
+          </div>
+          <div id="partnerships-list-host" class="space-y-3"></div>
+        </div>
+
+        <!-- Tab: Projects CRUD -->
+        <div id="tab-projects" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-xl p-6 border border-navy/10 space-y-4 h-fit shadow-xs">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-xl font-bold text-navy">Add / Edit Project</h2>
+              <button id="crud-reset-btn" type="button" class="text-xs text-navy/60 hover:text-navy underline cursor-pointer">Clear Form</button>
+            </div>
+            <form id="project-crud-form" class="space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="crud-refid" class="block font-semibold mb-1">Reference ID *</label>
+                  <input id="crud-refid" type="text" name="refId" required placeholder="DHF-CHN-008" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+                </div>
+                <div>
+                  <label for="crud-status" class="block font-semibold mb-1">Lifecycle Status</label>
+                  <select id="crud-status" name="status" class="w-full px-3 py-2 rounded-lg border border-navy/20">
+                    <option value="draft">Draft</option>
+                    <option value="published">Published</option>
+                    <option value="sold_out">Sold Out</option>
+                    <option value="archived">Archived</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="crud-corridor" class="block font-semibold mb-1">Corridor *</label>
+                  <select id="crud-corridor" name="corridorId" class="w-full px-3 py-2 rounded-lg border border-navy/20"></select>
+                </div>
+                <div>
+                  <label for="crud-type" class="block font-semibold mb-1">Property Type *</label>
+                  <select id="crud-type" name="propertyType" class="w-full px-3 py-2 rounded-lg border border-navy/20">
+                    <option value="villa-plot">Premium Villa Plots</option>
+                    <option value="gated-community">Gated Community Plots</option>
+                    <option value="dtcp-approved">DTCP Approved Layouts</option>
+                    <option value="rera-registered">RERA Registered Projects</option>
+                    <option value="residential-plot">Residential Investment Plots</option>
+                    <option value="highway-facing">Highway-Facing Properties</option>
+                    <option value="premium-residential">Premium Residential Developments</option>
+                    <option value="land-investment">Land Investment Opportunities</option>
+                    <option value="farm-land">Farm Lands</option>
+                    <option value="resale-home">House Finding &amp; Resale</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label for="crud-prox" class="block font-semibold mb-1">Highway Access</label>
+                <select id="crud-prox" name="highwayProximity" class="w-full px-3 py-2 rounded-lg border border-navy/20">
+                  <option value="on-road">On-Road</option>
+                  <option value="near-highway">Near-Highway</option>
                 </select>
               </div>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
               <div>
-                <label for="crud-corridor" class="block font-semibold mb-1">Corridor *</label>
-                <select id="crud-corridor" name="corridorId" class="w-full px-3 py-2 rounded-lg border border-navy/20"></select>
+                <label for="crud-title-en" class="block font-semibold mb-1">Title (English) *</label>
+                <input id="crud-title-en" type="text" name="titleEn" required class="w-full px-3 py-2 rounded-lg border border-navy/20" />
               </div>
               <div>
-                <label for="crud-type" class="block font-semibold mb-1">Property Type *</label>
-                <select id="crud-type" name="propertyType" class="w-full px-3 py-2 rounded-lg border border-navy/20">
-                  <option value="villa-plot">Premium Villa Plots</option>
-                  <option value="gated-community">Gated Community Plots</option>
-                  <option value="dtcp-approved">DTCP Approved Layouts</option>
-                  <option value="rera-registered">RERA Registered Projects</option>
-                  <option value="residential-plot">Residential Investment Plots</option>
-                  <option value="highway-facing">Highway-Facing Properties</option>
-                  <option value="premium-residential">Premium Residential Developments</option>
-                  <option value="land-investment">Land Investment Opportunities</option>
-                  <option value="farm-land">Farm Lands</option>
-                  <option value="resale-home">House Finding &amp; Resale</option>
+                <label for="crud-title-ta" class="block font-semibold mb-1">Title (Tamil)</label>
+                <input id="crud-title-ta" type="text" name="titleTa" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+              </div>
+              <div>
+                <label for="crud-loc-en" class="block font-semibold mb-1">General Location (English)</label>
+                <input id="crud-loc-en" type="text" name="locationEn" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="crud-price-en" class="block font-semibold mb-1">Verified Price / Sq.ft</label>
+                  <input id="crud-price-en" type="text" name="priceEn" placeholder="e.g. ₹1,250 / sq.ft" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+                </div>
+                <div>
+                  <label for="crud-sizes-en" class="block font-semibold mb-1">Plot Dimensions</label>
+                  <input id="crud-sizes-en" type="text" name="plotSizesEn" placeholder="e.g. 1200–2400 sq.ft" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+                </div>
+              </div>
+              <div>
+                <label for="crud-approval-en" class="block font-semibold mb-1">Verified Approval Info</label>
+                <input id="crud-approval-en" type="text" name="approvalEn" placeholder="DTCP / RERA number" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+              </div>
+              <div>
+                <label for="crud-brochure-path" class="block font-semibold mb-1">Confidential Brochure Storage Path</label>
+                <input id="crud-brochure-path" type="text" name="brochurePath" placeholder="brochures/DHF-CHN-008.pdf" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+              </div>
+              <div>
+                <label for="crud-images" class="block font-semibold mb-1">Image URLs (comma-separated WebP)</label>
+                <input id="crud-images" type="text" name="images" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+                <div id="crud-gallery-preview" class="mt-2 grid grid-cols-3 gap-2"></div>
+              </div>
+              <div id="crud-feedback" class="hidden p-2.5 rounded-lg" role="alert"></div>
+              <button type="submit" class="w-full py-2.5 rounded-lg bg-navy text-ivory font-semibold hover:bg-navy-light cursor-pointer">Save Project</button>
+            </form>
+          </div>
+          <div class="lg:col-span-7 space-y-3">
+            <h2 class="font-display text-xl font-bold text-navy">All Projects</h2>
+            <div id="admin-projects-list" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Tab: House & Resale -->
+        <div id="tab-resale" class="hidden space-y-4">
+          <div class="bg-white rounded-xl p-5 border border-navy/10 shadow-xs flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-xl font-bold text-navy">House &amp; Resale Listings</h2>
+              <p class="text-xs text-navy/65">Projects categorized as House Finding &amp; Resale (`resale-home`). Shown on resale.html.</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="add-resale-btn" class="px-4 py-2 rounded-lg bg-navy text-ivory text-xs font-semibold hover:bg-navy-light cursor-pointer">+ Add House / Resale</button>
+              <a href="/resale.html" target="_blank" class="px-4 py-2 rounded-lg border border-navy/20 bg-ivory text-xs font-semibold text-navy hover:border-gold">View Page →</a>
+            </div>
+          </div>
+          <div id="admin-resale-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Tab: Farm Lands -->
+        <div id="tab-farmlands" class="hidden space-y-4">
+          <div class="bg-white rounded-xl p-5 border border-navy/10 shadow-xs flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-xl font-bold text-navy">Farm Land Listings</h2>
+              <p class="text-xs text-navy/65">Projects categorized as Farm Lands (`farm-land`). Shown on farmlands.html.</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="add-farmland-btn" class="px-4 py-2 rounded-lg bg-navy text-ivory text-xs font-semibold hover:bg-navy-light cursor-pointer">+ Add Farm Land</button>
+              <a href="/farmlands.html" target="_blank" class="px-4 py-2 rounded-lg border border-navy/20 bg-ivory text-xs font-semibold text-navy hover:border-gold">View Page →</a>
+            </div>
+          </div>
+          <div id="admin-farmlands-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Tab: Blogs & Guides CRUD -->
+        <div id="tab-blogs" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-xl p-6 border border-navy/10 space-y-4 h-fit shadow-xs">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-xl font-bold text-navy">Create / Edit Blog</h2>
+              <button id="blog-reset-btn" type="button" class="text-xs text-navy/60 hover:text-navy underline cursor-pointer">Clear Form</button>
+            </div>
+            <form id="blog-crud-form" class="space-y-3 text-xs">
+              <input type="hidden" id="blog-id" value="" />
+              <div>
+                <label for="blog-title-en" class="block font-semibold mb-1">Title (English) *</label>
+                <input id="blog-title-en" type="text" required placeholder="Guide title..." class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+              </div>
+              <div>
+                <label for="blog-title-ta" class="block font-semibold mb-1">Title (Tamil)</label>
+                <input id="blog-title-ta" type="text" placeholder="தமிழ் தலைப்பு..." class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="blog-cat-en" class="block font-semibold mb-1">Category (EN)</label>
+                  <input id="blog-cat-en" type="text" placeholder="Corridor Analysis" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+                </div>
+                <div>
+                  <label for="blog-read-en" class="block font-semibold mb-1">Read Time</label>
+                  <input id="blog-read-en" type="text" placeholder="4 min read" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+                </div>
+              </div>
+              <div>
+                <label for="blog-image" class="block font-semibold mb-1">Cover Image URL</label>
+                <input id="blog-image" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+              </div>
+              <div>
+                <label for="blog-href" class="block font-semibold mb-1">Target Link (Optional)</label>
+                <input id="blog-href" type="text" placeholder="/explore.html" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+              </div>
+              <div>
+                <label for="blog-excerpt-en" class="block font-semibold mb-1">Excerpt / Summary (English) *</label>
+                <textarea id="blog-excerpt-en" rows="3" required class="w-full px-3 py-2 rounded-lg border border-navy/20"></textarea>
+              </div>
+              <div>
+                <label for="blog-excerpt-ta" class="block font-semibold mb-1">Excerpt / Summary (Tamil)</label>
+                <textarea id="blog-excerpt-ta" rows="2" class="w-full px-3 py-2 rounded-lg border border-navy/20"></textarea>
+              </div>
+              <div>
+                <label for="blog-status" class="block font-semibold mb-1">Status</label>
+                <select id="blog-status" class="w-full px-3 py-2 rounded-lg border border-navy/20">
+                  <option value="published">Published (Live on Website)</option>
+                  <option value="draft">Draft (Hidden)</option>
                 </select>
               </div>
-            </div>
-            <div>
-              <label for="crud-prox" class="block font-semibold mb-1">Highway Access</label>
-              <select id="crud-prox" name="highwayProximity" class="w-full px-3 py-2 rounded-lg border border-navy/20">
-                <option value="on-road">On-Road</option>
-                <option value="near-highway">Near-Highway</option>
-              </select>
-            </div>
-            <div>
-              <label for="crud-title-en" class="block font-semibold mb-1">Title (English) *</label>
-              <input id="crud-title-en" type="text" name="titleEn" required class="w-full px-3 py-2 rounded-lg border border-navy/20" />
-            </div>
-            <div>
-              <label for="crud-title-ta" class="block font-semibold mb-1">Title (Tamil)</label>
-              <input id="crud-title-ta" type="text" name="titleTa" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
-            </div>
-            <div>
-              <label for="crud-loc-en" class="block font-semibold mb-1">General Location (English)</label>
-              <input id="crud-loc-en" type="text" name="locationEn" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label for="crud-price-en" class="block font-semibold mb-1">Verified Price / Sq.ft</label>
-                <input id="crud-price-en" type="text" name="priceEn" placeholder="e.g. ₹1,250 / sq.ft" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
-              </div>
-              <div>
-                <label for="crud-sizes-en" class="block font-semibold mb-1">Plot Dimensions &amp; Availability</label>
-                <input id="crud-sizes-en" type="text" name="plotSizesEn" placeholder="e.g. 1200–2400 sq.ft (12 plots)" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
-              </div>
-            </div>
-            <div>
-              <label for="crud-approval-en" class="block font-semibold mb-1">Verified Approval Info</label>
-              <input id="crud-approval-en" type="text" name="approvalEn" placeholder="DTCP / RERA number" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
-            </div>
-            <div>
-              <label for="crud-brochure-path" class="block font-semibold mb-1">Confidential Brochure Storage Path (Staff Only)</label>
-              <input id="crud-brochure-path" type="text" name="brochurePath" placeholder="brochures/DHF-CHN-008.pdf" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
-            </div>
-            <div>
-              <label for="crud-images" class="block font-semibold mb-1">Image URLs (comma-separated WebP)</label>
-              <input id="crud-images" type="text" name="images" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
-              <div id="crud-gallery-preview" class="mt-2 grid grid-cols-3 gap-2"></div>
-            </div>
-            <div id="crud-feedback" class="hidden p-2.5 rounded-lg" role="alert"></div>
-            <button type="submit" class="w-full py-2.5 rounded-lg bg-navy text-ivory font-semibold hover:bg-navy-light cursor-pointer">
-              Save Project
-            </button>
-          </form>
-        </div>
-
-        <div class="lg:col-span-7 space-y-3">
-          <h2 class="font-display text-xl font-bold text-navy">All Projects</h2>
-          <div id="admin-projects-list" class="space-y-3"></div>
-        </div>
-      </div>
-
-      <!-- Tab: Media Management -->
-      <div id="tab-media" class="hidden bg-white rounded-xl p-6 border border-navy/10 space-y-4 max-w-2xl">
-        <h2 class="font-display text-xl font-bold text-navy">Authenticated Cloudinary &amp; Storage Upload</h2>
-        <p class="text-xs text-navy/75">
-          Authenticated staff uploads strip EXIF/location metadata (`image_metadata=false`), restrict format (`jpg, jpeg, png, webp`), and enforce max 10 MB size.
-        </p>
-        <div>
-          <label for="media-file-input" class="block text-xs font-semibold mb-1.5">Select Project Image (Max 10 MB)</label>
-          <input id="media-file-input" type="file" accept="image/jpeg,image/png,image/webp" class="block text-xs" />
-        </div>
-        <div id="media-progress-wrap" class="hidden w-full bg-ivory rounded-full h-2 overflow-hidden">
-          <div id="media-progress-bar" class="bg-forest h-2 transition-all" style="width: 0%"></div>
-        </div>
-        <button id="media-upload-btn" type="button" class="px-5 py-2.5 rounded-lg bg-forest text-ivory text-xs font-semibold cursor-pointer">
-          Upload Image
-        </button>
-        <div id="media-upload-result" class="text-xs text-navy/80"></div>
-      </div>
-
-      <!-- Tab: Customer Stories & Video Testimonials (Consent-Verified) -->
-      <div id="tab-testimonials" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div class="lg:col-span-5 bg-white rounded-xl p-6 border border-navy/10 space-y-4 h-fit">
-          <div class="flex items-center justify-between">
-            <h2 class="font-display text-xl font-bold text-navy">Add / Edit Customer Story</h2>
-            <button id="story-reset-btn" type="button" class="text-xs text-navy/60 hover:text-navy underline cursor-pointer">Clear Form</button>
+              <div id="blog-feedback" class="hidden p-2.5 rounded-lg" role="alert"></div>
+              <button type="submit" class="w-full py-2.5 rounded-lg bg-navy text-ivory font-semibold hover:bg-navy-light cursor-pointer">Save Blog Post</button>
+            </form>
           </div>
-          <p class="text-[11px] text-navy/70">
-            Stories can only be set to <strong>Published</strong> after confirming customer consent. Photos, names, and project names are displayed publicly only when their consent box is checked.
+
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-xl font-bold text-navy">All Blogs &amp; Advisory Guides</h2>
+              <a href="/blog.html" target="_blank" class="px-3 py-1.5 rounded-lg border border-navy/20 bg-white text-xs font-semibold hover:bg-ivory">View Blog Page →</a>
+            </div>
+            <div id="admin-blogs-list" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Tab: Customer Stories & Video Testimonials (Real Dreams. Real Families. Real Happiness.) -->
+        <div id="tab-testimonials" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-xl p-6 border border-navy/10 space-y-4 h-fit shadow-xs">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-forest">Real Dreams. Real Families. Real Happiness.</span>
+                <h2 class="font-display text-xl font-bold text-navy">Add / Edit Customer Story</h2>
+              </div>
+              <button id="story-reset-btn" type="button" class="text-xs text-navy/60 hover:text-navy underline cursor-pointer">Clear Form</button>
+            </div>
+            <p class="text-[11px] text-navy/70">
+              Stories can only be set to <strong>Published</strong> after confirming customer consent. Photos, names, and project names appear publicly only when their consent box is checked.
+            </p>
+            <form id="testimonial-crud-form" class="space-y-3 text-xs">
+              <input type="hidden" id="story-id" name="storyId" value="" />
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="story-name" class="block font-semibold mb-1">Customer Name</label>
+                  <input id="story-name" type="text" name="customerName" placeholder="e.g. Suresh Family" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+                </div>
+                <div>
+                  <label for="story-project" class="block font-semibold mb-1">Project Name</label>
+                  <input id="story-project" type="text" name="projectName" placeholder="e.g. Trichy–Chennai Layout" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+                </div>
+              </div>
+              <div>
+                <label for="story-video-url" class="block font-semibold mb-1">Video URL (YouTube, Vimeo, or MP4)</label>
+                <input id="story-video-url" type="url" name="videoUrl" placeholder="https://youtube.com/watch?v=... or MP4 URL" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+                <div class="mt-2 flex flex-wrap items-center gap-2">
+                  <input id="story-video-file" type="file" accept="video/mp4,video/webm,video/ogg" class="text-[11px] max-w-[200px]" />
+                  <button id="story-upload-video-btn" type="button" class="px-3 py-1.5 rounded-lg bg-forest text-ivory font-semibold cursor-pointer">Upload Video</button>
+                </div>
+                <div id="story-video-progress" class="hidden mt-1.5 w-full bg-ivory rounded-full h-1.5 overflow-hidden">
+                  <div id="story-video-progress-bar" class="bg-forest h-1.5 transition-all" style="width: 0%"></div>
+                </div>
+              </div>
+              <div>
+                <label for="story-photo-url" class="block font-semibold mb-1">Customer Photo URL (Optional)</label>
+                <input id="story-photo-url" type="url" name="photoUrl" placeholder="https://... (only if consented)" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+                <div class="mt-2 flex flex-wrap items-center gap-2">
+                  <input id="story-photo-file" type="file" accept="image/jpeg,image/png,image/webp" class="text-[11px] max-w-[200px]" />
+                  <button id="story-upload-photo-btn" type="button" class="px-3 py-1.5 rounded-lg border border-navy/25 text-navy font-semibold cursor-pointer">Upload Photo</button>
+                </div>
+              </div>
+              <div>
+                <label for="story-quote-en" class="block font-semibold mb-1">Short Written Testimonial (English) *</label>
+                <textarea id="story-quote-en" name="quoteEn" rows="2" required placeholder="Short verified experience shown below the video..." class="w-full px-3 py-2 rounded-lg border border-navy/20"></textarea>
+              </div>
+              <div>
+                <label for="story-quote-ta" class="block font-semibold mb-1">Short Written Testimonial (Tamil, Optional)</label>
+                <textarea id="story-quote-ta" name="quoteTa" rows="2" placeholder="தமிழில் வாடிக்கையாளர் அனுபவம்..." class="w-full px-3 py-2 rounded-lg border border-navy/20"></textarea>
+              </div>
+              <div class="p-3 rounded-lg bg-ivory border border-gold/30 space-y-2">
+                <p class="font-semibold text-navy">Consent Checklist</p>
+                <label class="flex items-start gap-2 cursor-pointer">
+                  <input id="story-consent-video" type="checkbox" name="consentVideo" class="mt-0.5" />
+                  <span>Customer consented to publish this video testimonial publicly (required to publish).</span>
+                </label>
+                <label class="flex items-start gap-2 cursor-pointer">
+                  <input id="story-consent-name" type="checkbox" name="consentName" class="mt-0.5" />
+                  <span>Permission to display customer name.</span>
+                </label>
+                <label class="flex items-start gap-2 cursor-pointer">
+                  <input id="story-consent-project" type="checkbox" name="consentProject" class="mt-0.5" />
+                  <span>Permission to display project name.</span>
+                </label>
+                <label class="flex items-start gap-2 cursor-pointer">
+                  <input id="story-consent-photo" type="checkbox" name="consentPhoto" class="mt-0.5" />
+                  <span>Permission to display customer photograph.</span>
+                </label>
+              </div>
+              <div>
+                <label for="story-status" class="block font-semibold mb-1">Publication Status</label>
+                <select id="story-status" name="status" class="w-full px-3 py-2 rounded-lg border border-navy/20">
+                  <option value="draft">Draft (Hidden)</option>
+                  <option value="published">Published (Requires Video Consent)</option>
+                </select>
+              </div>
+              <div id="story-feedback" class="hidden p-2.5 rounded-lg" role="alert"></div>
+              <button type="submit" class="w-full py-2.5 rounded-lg bg-navy text-ivory font-semibold hover:bg-navy-light cursor-pointer">Save Customer Story</button>
+            </form>
+          </div>
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-xl font-bold text-navy">Uploaded Customer Stories</h2>
+              <button id="refresh-stories-btn" type="button" class="px-3 py-1.5 rounded-lg border border-navy/20 bg-white text-xs font-semibold hover:bg-ivory cursor-pointer">Refresh</button>
+            </div>
+            <div id="admin-stories-list" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Tab: Media Management -->
+        <div id="tab-media" class="hidden bg-white rounded-xl p-6 border border-navy/10 shadow-xs space-y-4 max-w-2xl">
+          <h2 class="font-display text-xl font-bold text-navy">Authenticated Cloudinary &amp; Storage Upload</h2>
+          <p class="text-xs text-navy/75">
+            Authenticated staff uploads strip EXIF/location metadata (`image_metadata=false`), restrict format (`jpg, jpeg, png, webp`), and enforce max 10 MB size.
           </p>
-          <form id="testimonial-crud-form" class="space-y-3 text-xs">
-            <input type="hidden" id="story-id" name="storyId" value="" />
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label for="story-name" class="block font-semibold mb-1">Customer Name</label>
-                <input id="story-name" type="text" name="customerName" placeholder="e.g. Suresh Family" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
-              </div>
-              <div>
-                <label for="story-project" class="block font-semibold mb-1">Project Name</label>
-                <input id="story-project" type="text" name="projectName" placeholder="e.g. Trichy–Chennai Layout" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
-              </div>
-            </div>
-
-            <div>
-              <label for="story-video-url" class="block font-semibold mb-1">Video URL (YouTube, Vimeo, or MP4)</label>
-              <input id="story-video-url" type="url" name="videoUrl" placeholder="https://youtube.com/watch?v=... or MP4 URL" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
-              <div class="mt-2 flex flex-wrap items-center gap-2">
-                <input id="story-video-file" type="file" accept="video/mp4,video/webm,video/ogg" class="text-[11px] max-w-[200px]" />
-                <button id="story-upload-video-btn" type="button" class="px-3 py-1.5 rounded-lg bg-forest text-ivory font-semibold cursor-pointer">Upload Video</button>
-              </div>
-              <div id="story-video-progress" class="hidden mt-1.5 w-full bg-ivory rounded-full h-1.5 overflow-hidden">
-                <div id="story-video-progress-bar" class="bg-forest h-1.5 transition-all" style="width: 0%"></div>
-              </div>
-            </div>
-
-            <div>
-              <label for="story-photo-url" class="block font-semibold mb-1">Customer Photo URL (Optional)</label>
-              <input id="story-photo-url" type="url" name="photoUrl" placeholder="https://... (only if consented)" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
-              <div class="mt-2 flex flex-wrap items-center gap-2">
-                <input id="story-photo-file" type="file" accept="image/jpeg,image/png,image/webp" class="text-[11px] max-w-[200px]" />
-                <button id="story-upload-photo-btn" type="button" class="px-3 py-1.5 rounded-lg border border-navy/25 text-navy font-semibold cursor-pointer">Upload Photo</button>
-              </div>
-            </div>
-
-            <div>
-              <label for="story-quote-en" class="block font-semibold mb-1">Short Written Testimonial (English) *</label>
-              <textarea id="story-quote-en" name="quoteEn" rows="2" required placeholder="Short verified experience shown below the video..." class="w-full px-3 py-2 rounded-lg border border-navy/20"></textarea>
-            </div>
-            <div>
-              <label for="story-quote-ta" class="block font-semibold mb-1">Short Written Testimonial (Tamil, Optional)</label>
-              <textarea id="story-quote-ta" name="quoteTa" rows="2" placeholder="தமிழில் வாடிக்கையாளர் அனுபவம்..." class="w-full px-3 py-2 rounded-lg border border-navy/20"></textarea>
-            </div>
-
-            <div class="p-3 rounded-lg bg-ivory border border-gold/30 space-y-2">
-              <p class="font-semibold text-navy">Consent Checklist</p>
-              <label class="flex items-start gap-2 cursor-pointer">
-                <input id="story-consent-video" type="checkbox" name="consentVideo" class="mt-0.5" />
-                <span>Customer consented to publish this video testimonial publicly (required to publish).</span>
-              </label>
-              <label class="flex items-start gap-2 cursor-pointer">
-                <input id="story-consent-name" type="checkbox" name="consentName" class="mt-0.5" />
-                <span>Permission to display customer name.</span>
-              </label>
-              <label class="flex items-start gap-2 cursor-pointer">
-                <input id="story-consent-project" type="checkbox" name="consentProject" class="mt-0.5" />
-                <span>Permission to display project name.</span>
-              </label>
-              <label class="flex items-start gap-2 cursor-pointer">
-                <input id="story-consent-photo" type="checkbox" name="consentPhoto" class="mt-0.5" />
-                <span>Permission to display customer photograph.</span>
-              </label>
-            </div>
-
-            <div>
-              <label for="story-status" class="block font-semibold mb-1">Publication Status</label>
-              <select id="story-status" name="status" class="w-full px-3 py-2 rounded-lg border border-navy/20">
-                <option value="draft">Draft (Hidden)</option>
-                <option value="published">Published (Requires Video Consent)</option>
-              </select>
-            </div>
-
-            <div id="story-feedback" class="hidden p-2.5 rounded-lg" role="alert"></div>
-            <button type="submit" class="w-full py-2.5 rounded-lg bg-navy text-ivory font-semibold hover:bg-navy-light cursor-pointer">Save Customer Story</button>
-          </form>
-        </div>
-
-        <div class="lg:col-span-7 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="font-display text-xl font-bold text-navy">Uploaded Customer Stories</h2>
-            <button id="refresh-stories-btn" type="button" class="px-3 py-1.5 rounded-lg border border-navy/20 text-xs font-semibold hover:bg-white cursor-pointer">Refresh</button>
+          <div>
+            <label for="media-file-input" class="block text-xs font-semibold mb-1.5">Select Project Image (Max 10 MB)</label>
+            <input id="media-file-input" type="file" accept="image/jpeg,image/png,image/webp" class="block text-xs" />
           </div>
-          <div id="admin-stories-list" class="space-y-3"></div>
+          <div id="media-progress-wrap" class="hidden w-full bg-ivory rounded-full h-2 overflow-hidden">
+            <div id="media-progress-bar" class="bg-forest h-2 transition-all" style="width: 0%"></div>
+          </div>
+          <button id="media-upload-btn" type="button" class="px-5 py-2.5 rounded-lg bg-forest text-ivory text-xs font-semibold cursor-pointer">Upload Image</button>
+          <div id="media-upload-result" class="text-xs text-navy/80"></div>
         </div>
-      </div>
 
-      <!-- Tab: Staff Management (Admin Only) -->
-      <div id="tab-staff" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div class="lg:col-span-5 bg-white rounded-xl p-6 border border-navy/10 space-y-4 h-fit">
-          <h2 class="font-display text-xl font-bold text-navy">Assign Staff Role (Admin Only)</h2>
-          <form id="staff-role-form" class="space-y-3 text-xs">
-            <div>
-              <label for="staff-uid" class="block font-semibold mb-1">Firebase User UID *</label>
-              <input id="staff-uid" type="text" name="targetUid" required class="w-full px-3 py-2 rounded-lg border border-navy/20" />
-            </div>
-            <div>
-              <label for="staff-email" class="block font-semibold mb-1">Staff Email</label>
-              <input id="staff-email" type="email" name="email" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
-            </div>
-            <div>
-              <label for="staff-name" class="block font-semibold mb-1">Display Name</label>
-              <input id="staff-name" type="text" name="displayName" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
-            </div>
-            <div>
-              <label for="staff-role" class="block font-semibold mb-1">Role *</label>
-              <select id="staff-role" name="role" class="w-full px-3 py-2 rounded-lg border border-navy/20">
-                <option value="advisor">Property Advisor</option>
-                <option value="admin">Administrator</option>
-                <option value="none">Revoke Access (None)</option>
-              </select>
-            </div>
-            <div id="staff-feedback" class="hidden p-2.5 rounded-lg" role="alert"></div>
-            <button type="submit" class="w-full py-2.5 rounded-lg bg-navy text-ivory font-semibold cursor-pointer">Update Staff Role</button>
-          </form>
+        <!-- Tab: Staff Management (Admin Only) -->
+        <div id="tab-staff" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-xl p-6 border border-navy/10 shadow-xs space-y-4 h-fit">
+            <h2 class="font-display text-xl font-bold text-navy">Assign Staff Role (Admin Only)</h2>
+            <form id="staff-role-form" class="space-y-3 text-xs">
+              <div>
+                <label for="staff-uid" class="block font-semibold mb-1">Firebase User UID *</label>
+                <input id="staff-uid" type="text" name="targetUid" required class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+              </div>
+              <div>
+                <label for="staff-email" class="block font-semibold mb-1">Staff Email</label>
+                <input id="staff-email" type="email" name="email" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+              </div>
+              <div>
+                <label for="staff-name" class="block font-semibold mb-1">Display Name</label>
+                <input id="staff-name" type="text" name="displayName" class="w-full px-3 py-2 rounded-lg border border-navy/20" />
+              </div>
+              <div>
+                <label for="staff-role" class="block font-semibold mb-1">Role *</label>
+                <select id="staff-role" name="role" class="w-full px-3 py-2 rounded-lg border border-navy/20">
+                  <option value="advisor">Property Advisor</option>
+                  <option value="admin">Administrator</option>
+                  <option value="none">Revoke Access (None)</option>
+                </select>
+              </div>
+              <div id="staff-feedback" class="hidden p-2.5 rounded-lg" role="alert"></div>
+              <button type="submit" class="w-full py-2.5 rounded-lg bg-navy text-ivory font-semibold cursor-pointer">Update Staff Role</button>
+            </form>
+          </div>
+          <div class="lg:col-span-7 space-y-3">
+            <h2 class="font-display text-xl font-bold text-navy">Authorized Staff Directory</h2>
+            <div id="staff-list-host" class="space-y-2.5"></div>
+          </div>
         </div>
-        <div class="lg:col-span-7 space-y-3">
-          <h2 class="font-display text-xl font-bold text-navy">Authorized Staff Directory</h2>
-          <div id="staff-list-host" class="space-y-2.5"></div>
-        </div>
-      </div>
-    </section>
-  </main>
+      </main>
+    </div>
+  </div>
 
-  <div id="site-footer"></div>
   <script type="module" src="/src/js/pages/admin.js"></script>
 </body>
 </html>
