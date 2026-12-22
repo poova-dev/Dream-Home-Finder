@@ -162,8 +162,25 @@
   animation: marqueeLeftToRight 38s linear infinite;
 }
 
-.mp-marquee-wrapper:hover .mp-marquee-track {
+.mp-marquee-wrapper:hover .mp-marquee-track,
+.mp-marquee-wrapper:hover .mp-marquee-rtl-track {
   animation-play-state: paused;
+}
+
+/* Infinite Right-to-Left Marquee Ticker */
+@keyframes marqueeRightToLeft {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.mp-marquee-rtl-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeRightToLeft 30s linear infinite;
 }
 
 /* Professional Brand Preloader */

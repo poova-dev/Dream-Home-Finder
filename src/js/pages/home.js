@@ -62,9 +62,9 @@ function renderCorridorHub() {
   const activeCorridor = CORRIDORS.find((c) => c.id === selectedDistrictId) || CORRIDORS[0];
 
   host.innerHTML = `
-    <div class="bg-white rounded-2xl p-4 sm:p-6 border border-navy/10 shadow-sm space-y-5">
-      <!-- Clean Interactive Corridor Filter Pills -->
-      <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Highway Corridors">
+    <div class="bg-white rounded-2xl border border-navy/10 shadow-sm p-4 sm:p-6 space-y-6">
+      <!-- Clean 4x2 Equal Grid (No Orphan Pills) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5" role="tablist" aria-label="Highway Corridors">
         ${CORRIDORS.map((c) => {
           const isSelected = c.id === activeCorridor.id;
           return `
@@ -73,19 +73,20 @@ function renderCorridorHub() {
               role="tab"
               aria-selected="${isSelected}"
               data-map-district="${c.id}"
-              class="px-3.5 py-2 rounded-full font-sans text-xs font-semibold transition-all cursor-pointer border ${
+              class="px-3 py-2.5 rounded-xl font-sans text-xs font-semibold transition-all cursor-pointer border text-left flex items-center justify-between gap-2 ${
                 isSelected
                   ? 'bg-navy text-gold border-navy shadow-xs'
-                  : 'bg-ivory/70 text-navy border-navy/15 hover:border-gold hover:bg-ivory'
+                  : 'bg-ivory/60 text-navy border-navy/15 hover:border-gold hover:bg-ivory'
               }">
-              ${c.shortName[lang]} <span class="opacity-65 text-[10px] ml-1">${c.highwayCode}</span>
+              <span class="truncate">${c.shortName[lang]}</span>
+              <span class="opacity-70 text-[10px] font-mono shrink-0">${c.highwayCode}</span>
             </button>
           `;
         }).join('')}
       </div>
 
-      <!-- Selected Corridor Summary Bar -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-ivory rounded-xl p-4 sm:p-5 border border-gold/25">
+      <!-- Selected Corridor Summary Bar (No Nested Heavy Box — Crisp Left Gold Accent) -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-l-4 border-gold pl-4 sm:pl-5 py-1">
         <div class="space-y-1 max-w-2xl">
           <div class="flex items-center gap-2 font-sans">
             <span class="text-[11px] font-semibold text-forest uppercase tracking-wider">${activeCorridor.highwayCode}</span>
@@ -101,7 +102,7 @@ function renderCorridorHub() {
       </div>
 
       <!-- Highlighted Properties in Selected Corridor -->
-      <div class="space-y-4">
+      <div class="pt-4 border-t border-navy/10 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h4 class="font-display text-xl sm:text-2xl font-bold text-navy">
             ${lang === 'ta' ? `${activeCorridor.shortName[lang]} — சிறப்பம்ச சொத்துக்கள்` : `Highlighted Properties in ${activeCorridor.shortName[lang]}`}
