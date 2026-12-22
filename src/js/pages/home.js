@@ -63,8 +63,8 @@ function renderCorridorHub() {
 
   host.innerHTML = `
     <div class="bg-white rounded-2xl border border-navy/10 shadow-sm p-4 sm:p-6 space-y-6">
-      <!-- Clean 4x2 Equal Grid (No Orphan Pills) -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5" role="tablist" aria-label="Highway Corridors">
+      <!-- Clean 4x2 Equal Grid (Mobile stacked label + code, Desktop inline) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5" role="tablist" aria-label="Highway Corridors">
         ${CORRIDORS.map((c) => {
           const isSelected = c.id === activeCorridor.id;
           return `
@@ -73,12 +73,12 @@ function renderCorridorHub() {
               role="tab"
               aria-selected="${isSelected}"
               data-map-district="${c.id}"
-              class="px-3 py-2.5 rounded-xl font-sans text-xs font-semibold transition-all cursor-pointer border text-left flex items-center justify-between gap-2 ${
+              class="px-3 py-2.5 rounded-xl font-sans text-xs font-semibold transition-all cursor-pointer border text-left flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2 ${
                 isSelected
                   ? 'bg-navy text-gold border-navy shadow-xs'
                   : 'bg-ivory/60 text-navy border-navy/15 hover:border-gold hover:bg-ivory'
               }">
-              <span class="truncate">${c.shortName[lang]}</span>
+              <span class="truncate w-full sm:w-auto">${c.shortName[lang]}</span>
               <span class="opacity-70 text-[10px] font-mono shrink-0">${c.highwayCode}</span>
             </button>
           `;
@@ -91,13 +91,13 @@ function renderCorridorHub() {
           <div class="flex items-center gap-2 font-sans">
             <span class="text-[11px] font-semibold text-forest uppercase tracking-wider">${activeCorridor.highwayCode}</span>
           </div>
-          <h3 class="font-display text-xl sm:text-2xl font-bold text-navy">${activeCorridor.name[lang]}</h3>
+          <h3 class="font-display text-lg sm:text-2xl font-bold text-navy">${activeCorridor.name[lang]}</h3>
           <p class="text-xs sm:text-sm text-navy/75 font-sans">${activeCorridor.description[lang]}</p>
         </div>
-        <div class="flex flex-wrap gap-2 shrink-0">
-          <a href="/corridor.html?corridor=${activeCorridor.slug}&proximity=on-road" class="px-4 py-2 rounded-lg bg-navy text-ivory text-xs font-semibold hover:bg-navy-light transition-colors">${t('common.onRoad')}</a>
-          <a href="/corridor.html?corridor=${activeCorridor.slug}&proximity=near-highway" class="px-4 py-2 rounded-lg border border-navy/20 bg-white text-navy text-xs font-semibold hover:border-gold transition-colors">${t('common.nearHighway')}</a>
-          <a href="/corridor.html?corridor=${activeCorridor.slug}" class="px-4 py-2 rounded-lg bg-gold text-navy text-xs font-semibold hover:bg-gold-light transition-colors">${t('common.viewDetails')} →</a>
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full md:w-auto shrink-0">
+          <a href="/corridor.html?corridor=${activeCorridor.slug}&proximity=on-road" class="text-center px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg bg-navy text-ivory text-xs font-semibold hover:bg-navy-light transition-colors whitespace-nowrap">${t('common.onRoad')}</a>
+          <a href="/corridor.html?corridor=${activeCorridor.slug}&proximity=near-highway" class="text-center px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg border border-navy/20 bg-white text-navy text-xs font-semibold hover:border-gold transition-colors whitespace-nowrap">${t('common.nearHighway')}</a>
+          <a href="/corridor.html?corridor=${activeCorridor.slug}" class="col-span-2 sm:col-span-1 text-center px-4 py-2.5 sm:py-2 rounded-lg bg-gold text-navy text-xs font-semibold hover:bg-gold-light transition-colors whitespace-nowrap">${t('common.viewDetails')} →</a>
         </div>
       </div>
 

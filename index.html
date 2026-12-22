@@ -57,7 +57,7 @@
   <main>
     <!-- 1. Full-Bleed Image Carousel Hero with Bottom Content Bar -->
     <section
-      class="relative h-[500px] sm:h-[580px] lg:h-[660px] flex items-end bg-navy overflow-hidden border-b border-gold/25">
+      class="relative min-h-[520px] sm:h-[580px] lg:h-[660px] flex items-end bg-navy overflow-hidden border-b border-gold/25">
       <div id="hero-carousel" class="absolute inset-0 z-0" aria-hidden="true">
         <div class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out opacity-100">
           <img
@@ -77,58 +77,58 @@
         </div>
       </div>
 
-      <!-- Subtle bottom-only fade so the upper photo stays bright and clear while bottom text is crisp -->
+      <!-- Subtle bottom-only fade (taller on mobile for wrapped text legibility) -->
       <div
-        class="absolute inset-x-0 bottom-0 h-3/5 z-[1] bg-gradient-to-t from-[#071628]/92 via-[#071628]/55 to-transparent pointer-events-none"
+        class="absolute inset-x-0 bottom-0 h-3/4 sm:h-3/5 z-[1] bg-gradient-to-t from-[#071628]/95 via-[#071628]/60 to-transparent pointer-events-none"
         aria-hidden="true"></div>
 
       <!-- Bottom Content Inside Carousel -->
-      <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 pb-7 sm:pb-10 pt-12">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div class="max-w-3xl space-y-3">
+      <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 pb-6 sm:pb-10 pt-16 sm:pt-12">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6">
+          <div class="max-w-3xl space-y-2.5 sm:space-y-3 text-center sm:text-left">
             <div
-              class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#071628]/70 backdrop-blur-md border border-gold/45">
-              <span class="w-2 h-2 rounded-full bg-gold shrink-0"></span>
-              <span class="text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-gold-light"
+              class="animate-fade-in-up inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-1 rounded-2xl sm:rounded-full bg-[#071628]/75 backdrop-blur-md border border-gold/45 max-w-full">
+              <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-gold shrink-0"></span>
+              <span class="text-[10px] sm:text-xs font-semibold tracking-wider uppercase leading-snug text-gold-light"
                 data-i18n="hero.badge">
                 Trichy’s Most Trusted &amp; Leading Real Estate Channel Partner
               </span>
             </div>
 
             <h1 id="hero-headline"
-              class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight tracking-tight text-ivory"
+              class="font-display text-[1.75rem] sm:text-4xl lg:text-5xl font-bold leading-tight tracking-tight text-ivory"
               data-i18n="brand.heroHeadline">
               Find Your Dream. Own Your Future.
             </h1>
 
-            <p class="text-sm sm:text-base lg:text-lg font-medium text-gold-light" data-i18n="brand.heroSubheadline">
+            <p class="animate-fade-in-up text-[13px] sm:text-base lg:text-lg font-medium leading-snug text-gold-light" style="animation-delay: 180ms;" data-i18n="brand.heroSubheadline">
               Your Trusted Real Estate Advisory &amp; Channel Partner Network in Tamil Nadu.
             </p>
           </div>
 
-          <div class="flex flex-col lg:items-end gap-4 shrink-0">
-            <div class="flex flex-wrap items-center gap-3">
+          <div class="flex flex-col items-center sm:items-start lg:items-end gap-3.5 sm:gap-4 w-full sm:w-auto shrink-0">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
               <a href="/explore.html"
-                class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gold text-navy font-semibold text-sm hover:bg-gold-light transition-all hover:-translate-y-0.5 shadow-md"
+                class="inline-flex items-center justify-center gap-1.5 px-4 sm:px-6 py-3 rounded-xl bg-gold text-navy font-semibold text-xs sm:text-sm hover:bg-gold-light transition-all hover:-translate-y-0.5 shadow-md whitespace-nowrap"
                 data-i18n="hero.ctaPrimary">
                 Explore Projects
               </a>
               <a href="#home-enquiry"
-                class="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-ivory/50 bg-navy/75 backdrop-blur-md text-ivory font-semibold text-sm hover:border-gold hover:text-gold-light transition-all shadow-md"
+                class="inline-flex items-center justify-center gap-1.5 px-4 sm:px-6 py-3 rounded-xl border border-ivory/50 bg-navy/75 backdrop-blur-md text-ivory font-semibold text-xs sm:text-sm hover:border-gold hover:text-gold-light transition-all shadow-md whitespace-nowrap"
                 data-i18n="hero.ctaSecondary">
                 Book a Site Visit
               </a>
             </div>
-            <div class="flex items-center gap-2" id="hero-dots" aria-label="Carousel Slides"></div>
+            <div class="flex items-center justify-center lg:justify-end gap-2" id="hero-dots" aria-label="Carousel Slides"></div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- 3. Right-to-Left Infinite Marquee Ticker -->
-    <section class="bg-navy text-ivory border-b border-gold/30 py-3.5 overflow-hidden mp-marquee-wrapper"
+    <section class="bg-navy text-ivory border-b border-gold/30 py-3 sm:py-3.5 overflow-hidden mp-marquee-wrapper"
       aria-label="Branch and Network Highlights">
-      <div class="mp-marquee-rtl-track flex items-center text-xs sm:text-sm font-semibold tracking-wide">
+      <div class="mp-marquee-rtl-track flex items-center text-xs sm:text-sm font-semibold tracking-wide whitespace-nowrap">
         <div class="flex items-center gap-8 px-4 shrink-0">
           <span class="inline-flex items-center gap-2 text-gold-light"><span
               class="w-1.5 h-1.5 rounded-full bg-gold"></span>Est. 2021 • Trichy Main Branch</span>
@@ -295,7 +295,7 @@
         <div class="space-y-1">
           <span class="text-xs font-semibold uppercase tracking-widest text-forest font-sans">Our Property
             Portfolio</span>
-          <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy" data-i18n="sections.portfolioTitle">Discover
+          <h2 class="mp-text-reveal font-display text-2xl sm:text-3xl font-bold text-navy" data-i18n="sections.portfolioTitle">Discover
             Your Ideal Property</h2>
           <p class="text-sm text-navy/75" data-i18n="sections.portfolioSubtitle"></p>
         </div>
@@ -368,7 +368,7 @@
     <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-6 reveal-on-scroll">
       <div class="bg-ivory-dark/60 rounded-2xl p-8 sm:p-10 border border-gold/30 text-center space-y-3">
         <span class="text-xs font-bold uppercase tracking-widest text-gold-dark">Our Promise</span>
-        <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy max-w-3xl mx-auto"
+        <h2 class="mp-text-reveal font-display text-2xl sm:text-3xl font-bold text-navy max-w-3xl mx-auto"
           data-i18n="sections.promiseTitle">
           We Don’t Just Help You Find a Plot. We Help You Take a Step Towards Your Dream.
         </h2>
