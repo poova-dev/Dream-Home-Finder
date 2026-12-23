@@ -21,7 +21,7 @@ export default defineConfig({
         blog: resolve(__dirname, 'blog.html'),
         gallery: resolve(__dirname, 'gallery.html'),
         notFound: resolve(__dirname, '404.html'),
-        admin: resolve(__dirname, 'admin.html'),
+        admin: resolve(__dirname, 'admin/index.html'),
       },
     },
   },

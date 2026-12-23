@@ -1,6 +1,6 @@
 import { getLang, t } from '../i18n.js';
-import { CORRIDORS } from '../data/corridors.js';
 import { submitEnquiry } from '../services/enquiryService.js';
+import { getFormConfigSync, fetchFormConfig } from '../services/formConfigService.js';
 import { animateDialogOpen, animateDialogClose } from '../utils/motionPrimitives.js';
 
 let formUidCounter = 0;
@@ -17,10 +17,16 @@ export function renderEnquiryForm({
   const lang = getLang();
   const uid = ++formUidCounter;
   const isOwner = mode === 'landowner';
-  const isBrochure = mode === 'brochure';
   const isVisit = mode === 'site-visit';
-
   const idPrefix = `dhf-f${uid}`;
+
+  const config = getFormConfigSync();
+  const f = config.fields;
+  const enabledDistricts = (config.districts || []).filter((d) => d.enabled !== false);
+
+  // If a corridor was pre-selected (e.g. from property/corridor page), default district to Trichy
+  const initialDistrictId =
+    defaultCorridor && enabledDistricts.some((d) => d.id === 'trichy') ? 'trichy' : '';
 
   container.innerHTML = `
     <form class="dhf-enquiry-form space-y-4" novalidate>
@@ -43,24 +49,61 @@ export function renderEnquiryForm({
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label for="${idPrefix}-email" class="block text-xs font-semibold text-navy mb-1.5">${t('forms.email')}</label>
-          <input id="${idPrefix}-email" type="email" name="email" autocomplete="email"
-            class="w-full px-3.5 py-2.5 rounded-lg border border-navy/20 bg-ivory/40 text-sm focus:border-gold focus:bg-white transition-colors" />
-        </div>
-        <div>
-          <label for="${idPrefix}-corridor" class="block text-xs font-semibold text-navy mb-1.5">${t('forms.preferredCorridor')}</label>
-          <select id="${idPrefix}-corridor" name="preferredCorridor"
-            class="w-full px-3.5 py-2.5 rounded-lg border border-navy/20 bg-ivory/40 text-sm focus:border-gold focus:bg-white transition-colors">
-            <option value="">${t('common.allCorridors')}</option>
-            ${CORRIDORS.map(
-              (c) =>
-                `<option value="${c.id}" ${c.id === defaultCorridor ? 'selected' : ''}>${c.name[lang]}</option>`
-            ).join('')}
-          </select>
-        </div>
+      ${
+        f.showEmail || f.showDistrict
+          ? `
+        <div class="grid grid-cols-1 ${f.showEmail && f.showDistrict ? 'sm:grid-cols-2' : ''} gap-4">
+          ${
+            f.showEmail
+              ? `<div>
+                  <label for="${idPrefix}-email" class="block text-xs font-semibold text-navy mb-1.5">${t('forms.email')}</label>
+                  <input id="${idPrefix}-email" type="email" name="email" autocomplete="email"
+                    class="w-full px-3.5 py-2.5 rounded-lg border border-navy/20 bg-ivory/40 text-sm focus:border-gold focus:bg-white transition-colors" />
+                </div>`
+              : ''
+          }
+          ${
+            f.showDistrict
+              ? `<div>
+                  <label for="${idPrefix}-district" class="block text-xs font-semibold text-navy mb-1.5">
+                    ${lang === 'ta' ? 'மாவட்டம்' : 'District'}
+                  </label>
+                  <select id="${idPrefix}-district" name="district"
+                    class="w-full px-3.5 py-2.5 rounded-lg border border-navy/20 bg-ivory/40 text-sm focus:border-gold focus:bg-white transition-colors">
+                    <option value="">${lang === 'ta' ? 'மாவட்டத்தைத் தேர்ந்தெடுக்கவும்' : 'Select District'}</option>
+                    ${enabledDistricts
+                      .map(
+                        (d) =>
+                          `<option value="${d.id}" ${d.id === initialDistrictId ? 'selected' : ''}>${lang === 'ta' && d.nameTa ? d.nameTa : d.nameEn}</option>`
+                      )
+                      .join('')}
+                  </select>
+                </div>`
+              : ''
+          }
+        </div>`
+          : ''
+      }
+
+      <!-- Dynamic Minimum Budget Badge (Appears once a District is selected) -->
+      <div id="${idPrefix}-min-budget-banner" class="hidden rounded-lg bg-ivory border border-gold/40 px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
+        <span class="font-semibold text-navy">${lang === 'ta' ? 'குறைந்தபட்ச பட்ஜெட்:' : 'Minimum Budget:'}</span>
+        <span id="${idPrefix}-min-budget-value" class="font-bold text-forest"></span>
       </div>
+
+      <!-- Dynamic Corridor / Filter Slot (Reveals after District selection if district has options) -->
+      ${
+        f.showCorridor
+          ? `<div id="${idPrefix}-corridor-wrap" class="hidden">
+              <label for="${idPrefix}-corridor" class="block text-xs font-semibold text-navy mb-1.5">
+                ${lang === 'ta' ? 'வழித்தடம் / பகுதி விருப்பம்' : 'Corridor / Area Filter'}
+              </label>
+              <select id="${idPrefix}-corridor" name="preferredCorridor"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-navy/20 bg-ivory/40 text-sm focus:border-gold focus:bg-white transition-colors">
+              </select>
+            </div>`
+          : ''
+      }
 
       ${
         isOwner
@@ -83,26 +126,35 @@ export function renderEnquiryForm({
             class="w-full px-3.5 py-2.5 rounded-lg border border-navy/20 bg-ivory/40 text-sm" />
         </div>
       `
-          : `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label for="${idPrefix}-budget" class="block text-xs font-semibold text-navy mb-1.5">${t('forms.budget')}</label>
-            <select id="${idPrefix}-budget" name="budget"
-              class="w-full px-3.5 py-2.5 rounded-lg border border-navy/20 bg-ivory/40 text-sm">
-              <option value="">${t('common.anyBudget')}</option>
-              <option value="Under ₹15 Lakhs">${t('forms.budgetUnder15')}</option>
-              <option value="₹15L – ₹30 Lakhs">${t('forms.budget15to30')}</option>
-              <option value="₹30L – ₹60 Lakhs">${t('forms.budget30to60')}</option>
-              <option value="₹60 Lakhs+">${t('forms.budget60plus')}</option>
-            </select>
-          </div>
-          <div>
-            <label for="${idPrefix}-ref" class="block text-xs font-semibold text-navy mb-1.5">${t('forms.projectRef')}</label>
-            <input id="${idPrefix}-ref" type="text" name="projectRef" value="${defaultRef}" placeholder="e.g. DHF-CHN-001"
-              class="w-full px-3.5 py-2.5 rounded-lg border border-navy/20 bg-ivory/40 text-sm" />
-          </div>
-        </div>
-      `
+          : f.showBudget || f.showProjectRef
+            ? `
+        <div class="grid grid-cols-1 ${f.showBudget && f.showProjectRef ? 'sm:grid-cols-2' : ''} gap-4">
+          ${
+            f.showBudget
+              ? `<div>
+                  <label for="${idPrefix}-budget" class="block text-xs font-semibold text-navy mb-1.5">${t('forms.budget')}</label>
+                  <select id="${idPrefix}-budget" name="budget"
+                    class="w-full px-3.5 py-2.5 rounded-lg border border-navy/20 bg-ivory/40 text-sm">
+                    <option value="">${t('common.anyBudget')}</option>
+                    <option value="₹5L – ₹10L">${t('forms.budgetUnder15')}</option>
+                    <option value="₹10L – ₹25L">${t('forms.budget15to30')}</option>
+                    <option value="₹25L – ₹50L">${t('forms.budget30to60')}</option>
+                    <option value="More than ₹50L">${t('forms.budget60plus')}</option>
+                  </select>
+                </div>`
+              : ''
+          }
+          ${
+            f.showProjectRef
+              ? `<div>
+                  <label for="${idPrefix}-ref" class="block text-xs font-semibold text-navy mb-1.5">${t('forms.projectRef')}</label>
+                  <input id="${idPrefix}-ref" type="text" name="projectRef" value="${defaultRef}" placeholder="e.g. DHF-CHN-001"
+                    class="w-full px-3.5 py-2.5 rounded-lg border border-navy/20 bg-ivory/40 text-sm" />
+                </div>`
+              : ''
+          }
+        </div>`
+            : ''
       }
 
       ${
@@ -115,11 +167,15 @@ export function renderEnquiryForm({
           : ''
       }
 
-      <div>
-        <label for="${idPrefix}-msg" class="block text-xs font-semibold text-navy mb-1.5">${t('forms.message')}</label>
-        <textarea id="${idPrefix}-msg" name="message" rows="3"
-          class="w-full px-3.5 py-2.5 rounded-lg border border-navy/20 bg-ivory/40 text-sm focus:border-gold focus:bg-white transition-colors"></textarea>
-      </div>
+      ${
+        f.showMessage
+          ? `<div>
+              <label for="${idPrefix}-msg" class="block text-xs font-semibold text-navy mb-1.5">${t('forms.message')}</label>
+              <textarea id="${idPrefix}-msg" name="message" rows="3"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-navy/20 bg-ivory/40 text-sm focus:border-gold focus:bg-white transition-colors"></textarea>
+            </div>`
+          : ''
+      }
 
       <label for="${idPrefix}-consent" class="flex items-start gap-2.5 text-xs text-navy/80 cursor-pointer">
         <input id="${idPrefix}-consent" type="checkbox" name="consent" required class="mt-0.5 rounded border-navy/30 text-forest focus:ring-gold" />
@@ -138,6 +194,67 @@ export function renderEnquiryForm({
   const form = container.querySelector('.dhf-enquiry-form');
   const feedback = container.querySelector('.form-feedback');
   const submitBtn = form.querySelector('button[type="submit"]');
+  const districtSel = document.getElementById(`${idPrefix}-district`);
+  const corridorWrap = document.getElementById(`${idPrefix}-corridor-wrap`);
+  const corridorSel = document.getElementById(`${idPrefix}-corridor`);
+  const budgetSel = document.getElementById(`${idPrefix}-budget`);
+  const minBanner = document.getElementById(`${idPrefix}-min-budget-banner`);
+  const minVal = document.getElementById(`${idPrefix}-min-budget-value`);
+
+  function applyDistrictSelection(districtId) {
+    const district = enabledDistricts.find((d) => d.id === districtId);
+
+    if (!district) {
+      minBanner?.classList.add('hidden');
+      corridorWrap?.classList.add('hidden');
+      if (corridorSel) corridorSel.innerHTML = '';
+      return;
+    }
+
+    // Show minimum budget banner immediately on district selection
+    if (minBanner && minVal) {
+      minVal.textContent = district.minBudgetLabel || (lang === 'ta' ? 'விவரங்களுக்குத் தொடர்பு கொள்ளவும்' : 'Contact for current starting budget');
+      minBanner.classList.remove('hidden');
+    }
+
+    // Show dynamic corridor/area options only when district has options configured
+    const corridors = Array.isArray(district.corridors) ? district.corridors.filter(Boolean) : [];
+    if (corridorWrap && corridorSel) {
+      if (corridors.length) {
+        corridorSel.innerHTML = [
+          `<option value="">${lang === 'ta' ? 'அனைத்து விருப்பங்கள்' : `All ${district.nameEn.split(' ')[0]} Options`}</option>`,
+          ...corridors.map((c) => {
+            const isMatch = defaultCorridor && c.toLowerCase().includes(defaultCorridor.replace('trichy-', ''));
+            return `<option value="${c}" ${isMatch ? 'selected' : ''}>${c}</option>`;
+          }),
+        ].join('');
+        corridorWrap.classList.remove('hidden');
+      } else {
+        corridorSel.innerHTML = '';
+        corridorWrap.classList.add('hidden');
+      }
+    }
+
+    // Tailor budget dropdown options per district if configured
+    const budgets = Array.isArray(district.budgetOptions) ? district.budgetOptions.filter(Boolean) : [];
+    if (budgetSel && budgets.length) {
+      budgetSel.innerHTML = [
+        `<option value="">${t('common.anyBudget')}</option>`,
+        ...budgets.map((b) => `<option value="${b}">${b}</option>`),
+      ].join('');
+    }
+  }
+
+  districtSel?.addEventListener('change', () => {
+    applyDistrictSelection(districtSel.value);
+  });
+
+  if (initialDistrictId) {
+    applyDistrictSelection(initialDistrictId);
+  }
+
+  // Warm Firestore config cache in background without blocking initial render
+  fetchFormConfig().catch(() => {});
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -163,6 +280,7 @@ export function renderEnquiryForm({
         fullName,
         phone,
         email: fd.get('email')?.toString() || '',
+        district: fd.get('district')?.toString() || '',
         preferredCorridor: fd.get('preferredCorridor')?.toString() || '',
         budget: fd.get('budget')?.toString() || '',
         projectRef: fd.get('projectRef')?.toString() || defaultRef,
@@ -180,13 +298,14 @@ export function renderEnquiryForm({
         <strong>${t('common.successTitle')} (${res.id})</strong> —
         ${
           lang === 'ta'
-            ? 'எங்கள் திருச்சி ஆலோசனைக் குழு விரைவில் உங்களைத் தொடர்பு கொள்ளும்.'
-            : 'Our Trichy advisory desk will contact you shortly.'
+            ? 'எங்கள் ஆலோசனைக் குழு விரைவில் உங்களைத் தொடர்பு கொள்ளும்.'
+            : 'Our advisory desk will contact you shortly.'
         }
       `;
       feedback.className =
         'form-feedback p-3 rounded-lg text-xs bg-emerald-50 text-emerald-900 border border-emerald-200';
       form.reset();
+      applyDistrictSelection('');
       if (onSuccess) onSuccess(res);
     } catch (err) {
       feedback.textContent =

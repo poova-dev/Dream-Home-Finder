@@ -9,16 +9,15 @@ import {
   storage,
   isFirebaseConfigured,
   getFirebaseConfigStatus,
-} from '../firebase/client.js';
-import { initLayout } from '../components/layout.js';
-import { CORRIDORS } from '../data/corridors.js';
+} from '../src/js/firebase/client.js';
+import { CORRIDORS } from '../src/js/data/corridors.js';
 import {
   fetchProjects,
   saveProject,
   removeProject,
   fetchProjectConfidential,
   saveProjectConfidential,
-} from '../services/propertyService.js';
+} from '../src/js/services/propertyService.js';
 import {
   LEAD_STATUSES,
   fetchLeads,
@@ -26,18 +25,23 @@ import {
   fetchSiteVisits,
   scheduleSiteVisit,
   exportLeadsToCsv,
-} from '../services/enquiryService.js';
+} from '../src/js/services/enquiryService.js';
 import {
   fetchTestimonials,
   saveTestimonial,
   removeTestimonial,
   uploadTestimonialFile,
-} from '../services/testimonialService.js';
+} from '../src/js/services/testimonialService.js';
 import {
   fetchBlogs,
   saveBlog,
   removeBlog,
-} from '../services/blogService.js';
+} from '../src/js/services/blogService.js';
+import {
+  fetchFormConfig,
+  saveFormConfig,
+  resetFormConfig,
+} from '../src/js/services/formConfigService.js';
 
 // No public site header/footer inside the Zoho CRM–style admin workspace
 
@@ -64,6 +68,7 @@ const TAB_META = {
   blogs: { title: 'Blogs & Guides', subtitle: 'Create, edit, and publish bilingual advisory guides' },
   testimonials: { title: 'Customer Stories', subtitle: 'Real Dreams. Real Families. Real Happiness. — Consent-verified video gallery' },
   media: { title: 'Media Upload', subtitle: 'Upload EXIF-stripped project images securely' },
+  formconfig: { title: 'Contact Form', subtitle: 'Toggle form fields & configure districts, minimum budgets, and corridors' },
   staff: { title: 'Staff Roles', subtitle: 'Manage authorized Admin and Property Advisor access' },
 };
 
@@ -816,6 +821,164 @@ document.getElementById('blog-crud-form')?.addEventListener('submit', async (e) 
   }
 });
 
+let cachedFormConfig = null;
+
+function renderFormConfigAdmin() {
+  if (!cachedFormConfig) return;
+  const f = cachedFormConfig.fields || {};
+  document.getElementById('fc-show-email').checked = f.showEmail !== false;
+  document.getElementById('fc-show-district').checked = f.showDistrict !== false;
+  document.getElementById('fc-show-corridor').checked = f.showCorridor !== false;
+  document.getElementById('fc-show-budget').checked = f.showBudget !== false;
+  document.getElementById('fc-show-ref').checked = f.showProjectRef !== false;
+  document.getElementById('fc-show-msg').checked = f.showMessage !== false;
+
+  const host = document.getElementById('fc-districts-list');
+  if (!host) return;
+  const districts = cachedFormConfig.districts || [];
+  if (!districts.length) {
+    host.innerHTML = `<div class="p-6 bg-white rounded-xl border border-navy/10 text-xs text-navy/70">No districts configured. Add one using the form on the left.</div>`;
+    return;
+  }
+
+  host.innerHTML = districts
+    .map(
+      (d) => `
+    <div class="bg-white rounded-xl p-4 border border-navy/10 shadow-xs space-y-1.5 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <strong class="text-navy text-sm">${d.nameEn}</strong>
+          ${d.nameTa ? `<span class="text-navy/60">${d.nameTa}</span>` : ''}
+          <span class="px-2 py-0.5 rounded font-semibold uppercase text-[10px] ${
+            d.enabled !== false ? 'bg-forest text-ivory' : 'bg-slate-200 text-slate-700'
+          }">${d.enabled !== false ? 'Active' : 'Hidden'}</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" data-fc-edit="${d.id}" class="px-2.5 py-1 rounded border border-navy/20 hover:bg-ivory cursor-pointer">Edit</button>
+          <button type="button" data-fc-del="${d.id}" class="px-2.5 py-1 rounded border border-red-200 text-red-700 hover:bg-red-50 cursor-pointer">Delete</button>
+        </div>
+      </div>
+      <p class="text-navy/80"><strong>Min Budget:</strong> ${d.minBudgetLabel || 'Not set'}</p>
+      <p class="text-navy/65"><strong>Corridors/Filters (${(d.corridors || []).length}):</strong> ${
+        (d.corridors || []).length ? d.corridors.join(' • ') : 'None configured yet (dropdown hidden for this district)'
+      }</p>
+      <p class="text-navy/60"><strong>Budgets:</strong> ${(d.budgetOptions || []).join(' | ') || 'Default'}</p>
+    </div>`
+    )
+    .join('');
+
+  host.querySelectorAll('[data-fc-edit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const d = cachedFormConfig.districts.find((x) => x.id === btn.getAttribute('data-fc-edit'));
+      if (!d) return;
+      document.getElementById('fc-dist-id').value = d.id;
+      document.getElementById('fc-dist-name-en').value = d.nameEn || '';
+      document.getElementById('fc-dist-name-ta').value = d.nameTa || '';
+      document.getElementById('fc-dist-minbudget').value = d.minBudgetLabel || '';
+      document.getElementById('fc-dist-budgets').value = (d.budgetOptions || []).join(', ');
+      document.getElementById('fc-dist-corridors').value = (d.corridors || []).join(', ');
+      document.getElementById('fc-dist-enabled').checked = d.enabled !== false;
+    });
+  });
+
+  host.querySelectorAll('[data-fc-del]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-fc-del');
+      if (!confirm('Remove this district from the contact form?')) return;
+      cachedFormConfig.districts = cachedFormConfig.districts.filter((x) => x.id !== id);
+      cachedFormConfig = await saveFormConfig(cachedFormConfig);
+      renderFormConfigAdmin();
+    });
+  });
+}
+
+async function loadFormConfigAdmin() {
+  cachedFormConfig = await fetchFormConfig();
+  renderFormConfigAdmin();
+}
+
+document.getElementById('fc-save-fields-btn')?.addEventListener('click', async () => {
+  if (!cachedFormConfig) cachedFormConfig = await fetchFormConfig();
+  cachedFormConfig.fields = {
+    showEmail: document.getElementById('fc-show-email').checked,
+    showDistrict: document.getElementById('fc-show-district').checked,
+    showCorridor: document.getElementById('fc-show-corridor').checked,
+    showBudget: document.getElementById('fc-show-budget').checked,
+    showProjectRef: document.getElementById('fc-show-ref').checked,
+    showMessage: document.getElementById('fc-show-msg').checked,
+  };
+  await saveFormConfig(cachedFormConfig);
+  const fb = document.getElementById('fc-fields-feedback');
+  if (fb) {
+    fb.textContent = '✓ Saved! Changes are live on all contact forms.';
+    fb.classList.remove('hidden');
+    setTimeout(() => fb.classList.add('hidden'), 3500);
+  }
+});
+
+document.getElementById('fc-reset-defaults-btn')?.addEventListener('click', async () => {
+  if (!confirm('Reset Contact Form fields and districts to default values?')) return;
+  cachedFormConfig = resetFormConfig();
+  await saveFormConfig(cachedFormConfig);
+  renderFormConfigAdmin();
+});
+
+document.getElementById('fc-dist-reset-btn')?.addEventListener('click', () => {
+  document.getElementById('fc-district-form')?.reset();
+  const idEl = document.getElementById('fc-dist-id');
+  if (idEl) idEl.value = '';
+});
+
+document.getElementById('fc-district-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!cachedFormConfig) cachedFormConfig = await fetchFormConfig();
+  const fb = document.getElementById('fc-dist-feedback');
+  fb.classList.remove('hidden');
+
+  const nameEn = document.getElementById('fc-dist-name-en').value.trim();
+  const existingId = document.getElementById('fc-dist-id').value.trim();
+  const id = existingId || nameEn.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `dist-${Date.now()}`;
+  const budgetOptions = document
+    .getElementById('fc-dist-budgets')
+    .value.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const corridors = document
+    .getElementById('fc-dist-corridors')
+    .value.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const entry = {
+    id,
+    nameEn,
+    nameTa: document.getElementById('fc-dist-name-ta').value.trim(),
+    enabled: document.getElementById('fc-dist-enabled').checked,
+    minBudgetLabel: document.getElementById('fc-dist-minbudget').value.trim(),
+    budgetOptions,
+    corridors,
+  };
+
+  const idx = cachedFormConfig.districts.findIndex((d) => d.id === existingId);
+  if (idx >= 0) {
+    cachedFormConfig.districts[idx] = entry;
+  } else {
+    cachedFormConfig.districts.push(entry);
+  }
+
+  try {
+    cachedFormConfig = await saveFormConfig(cachedFormConfig);
+    fb.textContent = `Saved ${entry.nameEn}. Contact forms updated.`;
+    fb.className = 'p-2.5 rounded-lg bg-emerald-50 text-emerald-900';
+    e.target.reset();
+    document.getElementById('fc-dist-id').value = '';
+    renderFormConfigAdmin();
+  } catch (err) {
+    fb.textContent = err.message;
+    fb.className = 'p-2.5 rounded-lg bg-red-50 text-red-800';
+  }
+});
+
 let cachedStories = [];
 
 async function loadStoriesAdmin() {
@@ -1005,6 +1168,7 @@ function initAuth() {
     loadProjectsAdmin().then(renderFilteredCategoryLists);
     loadBlogsAdmin();
     loadStoriesAdmin();
+    loadFormConfigAdmin();
     return;
   }
 
@@ -1053,6 +1217,7 @@ function initAuth() {
     loadProjectsAdmin().then(renderFilteredCategoryLists);
     loadBlogsAdmin();
     loadStoriesAdmin();
+    loadFormConfigAdmin();
     loadStaffDirectory();
   });
 }
