@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Gallery | Dream Home Finder</title>
+  <meta name="description" content="Hear It From Our Happy Customers — Genuine customer photos and video testimonials shared with consent at Dream Home Finder." />
+  <link rel="canonical" href="https://dreamhomefinder.in/gallery.html" />
+  <link rel="icon" type="image/png" href="/assets/images/logo-sm.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body class="bg-ivory text-navy antialiased" data-page="gallery">
+  <div id="site-header"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-10">
+    <!-- Centered Header Connected to Happy Customers Section -->
+    <div class="text-center max-w-3xl mx-auto space-y-3">
+      <span id="gallery-eyebrow" class="inline-block text-xs font-semibold uppercase tracking-widest text-forest font-sans" data-i18n="sections.testimonialsSubtitle">
+        Real Dreams. Real Families. Real Happiness.
+      </span>
+      <h1 id="gallery-title" class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-navy leading-tight" data-i18n="sections.testimonialsTitle">
+        Hear It From Our Happy Customers.
+      </h1>
+      <p id="gallery-subtitle" class="text-sm sm:text-base text-navy/75 leading-relaxed" data-i18n="sections.testimonialsNote">
+        This section features genuine customer experiences, testimonials, photographs and video messages from families who have chosen Dream Home Finder. Customer photos, names and project details are published strictly with their consent.
+      </p>
+    </div>
+
+    <!-- Connected Videos & Photos Grid -->
+    <div id="gallery-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+    <!-- Bottom CTA -->
+    <section class="bg-navy text-ivory rounded-2xl p-7 sm:p-10 border border-gold/30 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="space-y-1.5 max-w-2xl">
+        <span id="gallery-cta-eyebrow" class="text-[11px] font-bold uppercase tracking-widest text-gold">Share Your Story</span>
+        <h2 id="gallery-cta-title" class="font-display text-2xl sm:text-3xl font-bold">Become Part of Our Happy Families</h2>
+        <p id="gallery-cta-desc" class="text-xs sm:text-sm text-ivory/80">Book a guided site visit or share your verified photo or video experience with our advisory team.</p>
+      </div>
+      <div class="flex flex-wrap gap-3 shrink-0">
+        <a href="/index.html#home-enquiry" id="gallery-cta-primary" class="px-6 py-3 rounded-xl bg-gold text-navy text-xs sm:text-sm font-semibold hover:bg-gold-light transition-colors">
+          Share Verified Feedback
+        </a>
+        <a href="/explore.html" id="gallery-cta-secondary" class="px-6 py-3 rounded-xl border border-ivory/40 text-ivory text-xs sm:text-sm font-semibold hover:border-gold hover:text-gold-light transition-colors">
+          Explore Projects
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Fullscreen Photo Lightbox Modal -->
+  <div id="gallery-lightbox" class="hidden fixed inset-0 z-[100] bg-navy-dark/95 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Photo Preview">
+    <button id="lb-close" type="button" aria-label="Close Preview" class="absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-ivory flex items-center justify-center text-lg cursor-pointer transition-colors">
+      ✕
+    </button>
+    <div class="max-w-5xl w-full flex flex-col items-center gap-4">
+      <div class="w-full max-h-[75vh] flex items-center justify-center overflow-hidden rounded-xl bg-black/30">
+        <img id="lb-img" src="" alt="" class="max-w-full max-h-[75vh] object-contain" />
+      </div>
+      <div class="text-center space-y-1 px-4">
+        <h3 id="lb-title" class="font-display text-lg sm:text-xl font-bold text-ivory"></h3>
+        <p id="lb-caption" class="text-xs sm:text-sm text-ivory/75 max-w-xl mx-auto"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="site-footer"></div>
+  <script type="module" src="/src/js/pages/gallery.js"></script>
+</body>
+</html>

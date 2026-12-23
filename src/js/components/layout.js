@@ -65,6 +65,7 @@ function renderHeader(activeNav) {
     { key: 'farmlands', href: '/farmlands.html', label: t('nav.farmlands') },
     { key: 'resale', href: '/resale.html', label: t('nav.resale') },
     { key: 'partnership', href: '/partnership.html', label: t('nav.partnership') },
+    { key: 'gallery', href: '/gallery.html', label: t('nav.gallery') },
     { key: 'blog', href: '/blog.html', label: t('nav.blog') },
     { key: 'about', href: '/about.html', label: t('nav.about') },
     { key: 'contact', href: '/contact.html', label: t('nav.contact') },
@@ -199,6 +200,7 @@ function renderFooter() {
             <li><a href="/farmlands.html" class="hover:text-gold transition-colors">${t('nav.farmlands')}</a></li>
             <li><a href="/resale.html" class="hover:text-gold transition-colors">${t('nav.resale')}</a></li>
             <li><a href="/partnership.html" class="hover:text-gold transition-colors">${t('nav.partnership')}</a></li>
+            <li><a href="/gallery.html" class="hover:text-gold transition-colors">${t('nav.gallery')}</a></li>
             <li><a href="/blog.html" class="hover:text-gold transition-colors">${t('nav.blog')}</a></li>
             <li><a href="/about.html" class="hover:text-gold transition-colors">${t('nav.about')}</a></li>
             <li><a href="/contact.html" class="hover:text-gold transition-colors">${t('nav.contact')}</a></li>

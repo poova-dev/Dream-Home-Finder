@@ -19,6 +19,7 @@ export default defineConfig({
         legal: resolve(__dirname, 'legal.html'),
         privacy: resolve(__dirname, 'privacy.html'),
         blog: resolve(__dirname, 'blog.html'),
+        gallery: resolve(__dirname, 'gallery.html'),
         notFound: resolve(__dirname, '404.html'),
         admin: resolve(__dirname, 'admin.html'),
       },
